@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>バクテリア・インベーダー</title>
+<style>
+:root{--bg:#070d1f;--panel:#101a38;--line:#2b3a6b;--text:#e9eeff;--sub:#9fb0e6;--a:#6fe09a;--b:#6ea8fe;--c:#f4a261;--n:#ffe066;--elec:#7df9ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#app{display:flex;flex-direction:column;align-items:center;height:100%;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#bar{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;padding:4px 2px;font-size:13px;color:var(--sub)}
+#bar b{color:var(--text);letter-spacing:.04em}
+#bar button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;margin-left:6px}
+#stage{position:relative;flex:0 0 auto}
+canvas{display:block;border:2px solid var(--line);border-radius:10px;background:#000}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,9,25,.86);border-radius:10px;padding:10px;overflow:auto}
+#ov .box{max-width:340px;width:100%;text-align:center;line-height:1.7;font-size:14px}
+#ov h1{font-size:22px;margin:.2em 0;color:var(--elec)}
+#ov h2{font-size:18px;margin:.2em 0;color:var(--n)}
+#ov p{margin:.5em 0}
+#ov .small{font-size:11.5px;color:var(--sub);line-height:1.6}
+#ov .learn{background:#16224a;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:left}
+#ov button{margin-top:8px;background:#2a5bff;color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:16px;font-weight:700}
+#ctl{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 0 4px}
+#ctl button{font-family:inherit;border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:0;height:46px;font-size:15px;font-weight:700;touch-action:none}
+#ctl .dA.sel{background:var(--a)}#ctl .dB.sel{background:var(--b)}#ctl .dC.sel{background:var(--c)}#ctl .dN.sel{background:var(--n)}
+#ctl button.sel{color:#07101f;box-shadow:0 0 0 3px #fff inset,0 0 10px rgba(255,255,255,.5)}
+#ctl button.dA,#ctl button.dB,#ctl button.dC,#ctl button.dN{border-width:3px}
+#ctl button.off{opacity:.35}
+#ctl .dA{border-color:var(--a)}#ctl .dB{border-color:var(--b)}#ctl .dC{border-color:var(--c)}#ctl .dN{border-color:var(--n)}
+#ctl .mv{font-size:20px}
+#ctl .fire{grid-column:span 1;background:#1b2f66}
+#ctl .elec{grid-column:1/-1;height:54px!important;font-size:17px!important;border-color:var(--elec);color:#fff;background:linear-gradient(90deg,#1f8fa0 var(--e,100%),#0e2a33 var(--e,100%))}
+#ctl .elec.low{color:#8fb3bb}
+#foot{width:100%;max-width:520px;font-size:10.5px;color:var(--sub);text-align:center;padding:2px 4px 6px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"><b>バクテリア・インベーダー</b><span><button id="bPause">⏸ 一時停止</button><button id="bMute">🔇 音オフ</button></span></div>
+  <div id="stage"><canvas id="cv" width="360" height="600"></canvas><div id="ov"><div class="box" id="ovBox"></div></div></div>
+  <div id="ctl">
+    <button class="dA" data-d="A">薬A</button><button class="dB" data-d="B">薬B</button><button class="dC" data-d="C">薬C</button><button class="dN" data-d="N">★新薬</button>
+    <button class="mv" id="bL">◀</button><button class="mv" id="bR">▶</button><button class="fire" id="bF" style="grid-column:span 2">💊 薬を発射</button><button class="elec" id="bE">⚡ 電気ショック(長押しで連続)</button>
+  </div>
+  <div id="foot">教育用モデルです。科学的内容は単純化してあり、治療方針を示すものではありません。　PC: ←→/A D 移動、E 薬、Space 電気、1〜4 薬の選択、P 一時停止、M 音</div>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+   調整用パラメータ(ここだけ触れば、難しさや効き方を変えられます)
+   ===================================================================== */
+const CFG={
+  W:360,H:600,
+  playerY:512,                                    // 自機の高さ
+  player:{speed:230,fireCd:0.30,maxBullets:4,lives:3,invuln:1.3},
+  keys:{drug:['e','E'],elec:[' ']},                // キー割り当て(入れ替え済み: 薬=E、電気=Space)。' 'はSpace
+  bulletSpeed:480,
+  elec:{max:100,cost:30,regen:20,cd:0.5,stun:1.4,sens:7,speed:640}, // 電気: 消費・回復/秒・クールダウン・停止秒・感受性が戻る秒
+  hp:1,                                            // 細菌の体力(適した薬が1発当たれば倒れる)
+  enemyShotSpeed:140,
+  pressure:{decayTau:8,strongAdd:1,weakAdd:1.5},   // 薬の使用で耐性菌が選ばれる強さ(減衰秒、加算)
+  growth:{interval:1.2,base:0.22,pressK:0.30,floor:0.10,capExtra:6}, // 増殖: 間隔(秒)、基礎確率、薬使用の影響、競合が居ないときの最低、上限の余裕
+  novel:{penalty:50},                              // 新薬を撃つと減点
+  drop:8,
+  wall:{cell:10,top:432,cols:7,rows:3},             // バイオフィルムの壁(薬も敵の攻撃も通さない。電気だけが通り抜け、通った所は消える)
+  boltWidth:8,                                      // 電気が消すバイオフィルムの幅(左右それぞれ)
+  stages:[
+    {name:'薬が効く',        cols:6,rows:['pseudo','staph','ecoli'],speed:14,shotEvery:2.6,resCount:0, multi:0,small:3,weak:3,walls:0,growth:false,novel:0},
+    {name:'耐性菌がいる',    cols:7,rows:['pseudo','staph','ecoli'],speed:16,shotEvery:2.3,resCount:5, multi:0,small:3,weak:2,walls:2,growth:false,novel:0},
+    {name:'耐性菌が増える',  cols:7,rows:['pseudo','staph','ecoli'],speed:14,shotEvery:2.1,resCount:3, multi:0,small:3,weak:2,walls:3,growth:true, novel:8},
+    {name:'薬の選びミス',    cols:7,rows:['ecoli','pseudo','pseudo'],speed:14,shotEvery:2.0,resCount:0, multi:3,small:3,weak:2,walls:3,growth:true, novel:8}
+  ]
+};
+/* 細菌ごとの「よく効く薬(strong)」。菌の色=その薬の色 */
+const SP={
+  ecoli:{name:'大腸菌',col:'#6ea8fe',strong:'B'},
+  staph:{name:'黄色ブドウ球菌',col:'#f4a261',strong:'C'},
+  pseudo:{name:'緑膿菌',col:'#6fe09a',strong:'A'}
+};
+const DRUGCOL={A:SP.pseudo.col,B:SP.ecoli.col,C:SP.staph.col,N:'#ffe066'};
+const CW=44,CH=38,GRIDTOP=94;
+
+/* ===================== 状態 ===================== */
+const S={walls:[],mode:'title',stage:0,score:0,lives:3,t:0,bacs:[],bullets:[],shots:[],bolts:[],fx:[],texts:[],
+  player:{x:180,inv:0,cd:0},sel:'A',energy:100,eCd:0,novel:0,pressure:{A:0,B:0,C:0},
+  fxo:0,fy:GRIDTOP,dir:1,initial:1,rows:3,cols:7,shotT:2,growT:1,seen:{},shake:0,muted:true};
+const keys={};
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function blend(h1,h2,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const a=p(h1),b=p(h2);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+
+/* ===================== ステージ生成 ===================== */
+function newStage(n){
+  const st=CFG.stages[n];S.stage=n;S.bacs=[];S.bullets=[];S.shots=[];S.bolts=[];S.fx=[];S.texts=[];S.seen={};
+  S.cols=st.cols;S.rows=st.rows.length;
+  S.fxo=(CFG.W-st.cols*CW)/2;S.fy=GRIDTOP;S.dir=1;
+  st.rows.forEach((sp,r)=>{for(let c=0;c<st.cols;c++)S.bacs.push({c,r,sp,res:{},hp:CFG.hp,sens:0,stun:0,flash:0,ph:rnd(0,6.28)})});
+  const bySp=sp=>S.bacs.filter(b=>b.sp===sp);
+  if(st.resCount){ // 耐性菌: 薬Xに最初から耐性(その菌に最もよく効く薬への耐性)
+    const pool=S.bacs.slice().sort(()=>Math.random()-.5);
+    let k=0;for(const b of pool){if(k>=st.resCount)break;b.res[SP[b.sp].strong]=true;k++}
+  }
+  if(st.multi){const ps=bySp('pseudo').sort(()=>Math.random()-.5);for(let i=0;i<st.multi;i++){ps[i].res.A=true;ps[i].res.B=true}}
+  { // 小さい菌(当たりにくい=薬が効きにくい)と、弱い株(虹色=どの薬でも効く)は、膜のない菌から選ぶ
+    const free=S.bacs.filter(b=>!Object.keys(b.res).length).sort(()=>Math.random()-.5);
+    for(let i=0;i<(st.small||0)&&free.length;i++)free.pop().small=true;
+    for(let i=0;i<(st.weak||0)&&free.length;i++)free.pop().weak=true;
+  }
+  S.walls=[];  // バイオフィルムの壁
+  {const W_=CFG.wall,n=st.walls||0,xs=n===2?[100,260]:n===3?[60,180,300]:[];
+   for(const cxw of xs)for(let r=0;r<W_.rows;r++)for(let c=0;c<W_.cols;c++){
+     if(r===W_.rows-1&&c>=2&&c<=W_.cols-3)continue; // 下に切れ込み(インベーダーの壁の形)
+     S.walls.push({x:cxw+(c-(W_.cols-1)/2)*W_.cell,y:W_.top+r*W_.cell,sh:((c*7+r*13+Math.round(cxw))%5)})}}
+  S.initial=S.bacs.length;
+  S.player.x=CW*0+CFG.W/2;S.player.inv=0;S.player.cd=0;S.sel='A';
+  S.energy=CFG.elec.max;S.eCd=0;S.novel=st.novel;S.pressure={A:0,B:0,C:0};
+  S.shotT=st.shotEvery;S.growT=CFG.growth.interval;
+  S.lives=Math.max(S.lives,1);
+  syncButtons();
+}
+function startGame(){S.score=0;S.lives=CFG.player.lives;newStage(0);showIntro()}
+
+/* ===================== 更新 ===================== */
+function alive(){return S.bacs}
+function sc(b){return b.small?0.6:1}
+function pos(b){return {x:S.fxo+b.c*CW+CW/2+Math.sin(S.t*2+b.ph)*1.5,y:S.fy+b.r*CH+CH/2}}
+function msg(x,y,text,col){S.texts.push({x,y,t:1.1,text,col:col||'#fff'})}
+function spark(x,y,col,n){for(let i=0;i<(n||8);i++)S.fx.push({x,y,vx:rnd(-90,90),vy:rnd(-90,90),t:rnd(.25,.5),col})}
+function dmgOf(b,d){
+  if(d==='N')return 1;
+  if(b.res[d])return -1;                 // 膜(耐性)に阻まれる
+  if(b.weak)return 1;                    // 弱い株: どの薬でも効く
+  return d===SP[b.sp].strong?1:0;        // 適した薬だけが効く
+}
+function fireDrug(){
+  const p=S.player;if(p.cd>0||S.bullets.length>=CFG.player.maxBullets)return false;
+  if(S.sel==='N'){if(S.novel<=0)return false;S.novel--;S.score=Math.max(0,S.score-CFG.novel.penalty);syncButtons()}
+  S.bullets.push({x:p.x,y:CFG.playerY-18,d:S.sel});p.cd=CFG.player.fireCd;beep(520,.04,'square');return true;
+}
+function fireElec(){
+  const e=CFG.elec;if(S.eCd>0||S.energy<e.cost)return false;
+  S.energy-=e.cost;S.eCd=e.cd;S.bolts.push({x:S.player.x,y:CFG.playerY-18});beep(180,.12,'sawtooth');return true;
+}
+function selectDrug(d){if(d==='N'&&!CFG.stages[S.stage].novel)return;S.sel=d;syncButtons()}
+function hitBy(b,d){
+  const {x,y}=pos(b);const dm=dmgOf(b,d);
+  if(d!=='N')S.pressure[d]+=(dm<0?0:dm===0?CFG.pressure.weakAdd:CFG.pressure.strongAdd);
+  if(dm<0){msg(x,y-16,'膜に阻まれた(電気で壊そう)','#ff9ad5');spark(x,y,'#b06cff',6);b.flash=.2;beep(120,.1,'triangle');tip('res');return}
+  if(dm===0){msg(x,y-16,'この薬は効かない','#ffd0d0');b.flash=.15;beep(140,.08,'triangle');tip('none');return}
+  S.bacs.splice(S.bacs.indexOf(b),1);S.score+=100;spark(x,y,b.weak?'#ffffff':SP[b.sp].col,14);beep(880,.08,'square');
+}
+function tip(k){S.seen[k]=1}
+function elecHit(b){
+  const {x,y}=pos(b);b.stun=CFG.elec.stun;b.flash=.3;S.score+=10;
+  if(Object.keys(b.res).length){ // 電気で膜が壊れる → 本来の薬が効くようになる
+    b.res0=b.res;b.res={};b.sens=CFG.elec.sens;spark(x,y,'#d9a6ff',22);msg(x,y-16,'膜が壊れた! 今のうちに薬'+SP[b.sp].strong,'#7df9ff');
+  }else{spark(x,y,'#7df9ff',10);msg(x,y-16,'ビリビリ(止まるだけ)','#bfefff')}
+  beep(300,.1,'sawtooth');
+}
+function update(dt){
+  if(S.mode!=='play')return;
+  S.t+=dt;const p=S.player,st=CFG.stages[S.stage];
+  // 入力
+  const mv=(keys.ArrowRight||keys.d||keys.D||keys.R?1:0)-(keys.ArrowLeft||keys.a||keys.A||keys.L?1:0);
+  p.x=Math.max(20,Math.min(CFG.W-20,p.x+mv*CFG.player.speed*dt));
+  if(CFG.keys.drug.some(k=>keys[k])||keys.F)fireDrug();
+  if(CFG.keys.elec.some(k=>keys[k])||keys.Z)fireElec();
+  p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);S.eCd=Math.max(0,S.eCd-dt);
+  S.energy=Math.min(CFG.elec.max,S.energy+CFG.elec.regen*dt);
+  for(const d of 'ABC')S.pressure[d]*=Math.exp(-dt/CFG.pressure.decayTau);
+  // 細菌
+  for(const b of S.bacs){b.sens=Math.max(0,b.sens-dt);b.stun=Math.max(0,b.stun-dt);b.flash=Math.max(0,b.flash-dt);
+    if(b.res0&&b.sens<=0){b.res=b.res0;b.res0=null;b.stun=0;const q=pos(b);msg(q.x,q.y-16,'膜がもどった','#ff9ad5');spark(q.x,q.y,'#b06cff',8)}}
+  if(S.bacs.length){
+    const frac=1-S.bacs.length/S.initial;let v=st.speed*(1+frac*1.2);
+    const cs=S.bacs.map(b=>b.c),mn=Math.min(...cs),mx=Math.max(...cs);
+    S.fxo+=S.dir*v*dt;
+    const L=S.fxo+mn*CW,R=S.fxo+(mx+1)*CW;
+    if(R>CFG.W-8){S.fxo-= R-(CFG.W-8);S.dir=-1;S.fy+=CFG.drop}
+    else if(L<8){S.fxo+=8-L;S.dir=1;S.fy+=CFG.drop}
+    for(const b of S.bacs){if(pos(b).y+14>=CFG.playerY-16){gameOver();return}}
+  }
+  // 薬の弾
+  for(let i=S.bullets.length-1;i>=0;i--){
+    const bl=S.bullets[i];bl.y-=CFG.bulletSpeed*dt;let hit=null,bd=1e9;
+    if(wallBlock(bl.x,bl.y,4,9)){S.bullets.splice(i,1);spark(bl.x,bl.y,'#c4ad5f',5);beep(150,.05,'triangle');if(!S.seen.bio){S.seen.bio=1;msg(bl.x,bl.y-14,'バイオフィルムに阻まれた','#ffe9a8')}continue}
+    for(const b of S.bacs){const q=pos(b);const dx=Math.abs(q.x-bl.x),dy=Math.abs(q.y-bl.y);if(dx<17*sc(b)+2&&dy<17*sc(b)+2&&dy<bd){bd=dy;hit=b}}
+    if(hit){S.bullets.splice(i,1);hitBy(hit,bl.d)}else if(bl.y<GRIDTOP-30)S.bullets.splice(i,1);
+  }
+  // 電気
+  for(let i=S.bolts.length-1;i>=0;i--){
+    const bl=S.bolts[i];bl.y-=CFG.elec.speed*dt;let hit=null,bd=1e9;
+    {let cleared=0;for(const w of S.walls){if(w.dead)continue;if(Math.abs(w.x-bl.x)<=CFG.boltWidth+4&&Math.abs(w.y-bl.y)<=14){w.dead=true;cleared++;spark(w.x,w.y,'#7df9ff',2)}}if(cleared)S.walls=S.walls.filter(w=>!w.dead)}
+    for(const b of S.bacs){const q=pos(b);const dx=Math.abs(q.x-bl.x),dy=Math.abs(q.y-bl.y);if(dx<17*sc(b)+2&&dy<17*sc(b)+2&&dy<bd){bd=dy;hit=b}}
+    if(hit){S.bolts.splice(i,1);elecHit(hit);S.seen.elec=1}else if(bl.y<GRIDTOP-30)S.bolts.splice(i,1);
+  }
+  // 細菌の攻撃
+  S.shotT-=dt;
+  if(S.shotT<=0&&S.bacs.length){
+    S.shotT=st.shotEvery*rnd(.7,1.3);
+    const bottoms={};for(const b of S.bacs){if(!bottoms[b.c]||b.r>bottoms[b.c].r)bottoms[b.c]=b}
+    const cand=Object.values(bottoms).filter(b=>b.stun<=0);
+    if(cand.length){const b=pick(cand),q=pos(b);S.shots.push({x:q.x,y:q.y+12})}
+  }
+  for(let i=S.shots.length-1;i>=0;i--){
+    const s=S.shots[i];s.y+=CFG.enemyShotSpeed*dt;
+    if(wallBlock(s.x,s.y,4,5)){S.shots.splice(i,1);spark(s.x,s.y,'#c4ad5f',4);continue}
+    if(p.inv<=0&&Math.abs(s.x-p.x)<14&&Math.abs(s.y-CFG.playerY)<14){S.shots.splice(i,1);hurt();if(S.mode!=='play')return;continue}
+    if(s.y>CFG.H)S.shots.splice(i,1);
+  }
+  // 増殖(選択): 競合が減ると、残った耐性菌が増える
+  if(st.growth){
+    S.growT-=dt;
+    if(S.growT<=0){S.growT=CFG.growth.interval;grow()}
+  }
+  // 演出
+  for(const f of S.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.t-=dt}S.fx=S.fx.filter(f=>f.t>0);
+  for(const t of S.texts){t.y-=18*dt;t.t-=dt}S.texts=S.texts.filter(t=>t.t>0);
+  S.shake=Math.max(0,S.shake-dt);
+  if(S.bacs.length===0)stageClear();
+}
+function wallBlock(x,y,hw,hh){const c=CFG.wall.cell/2;for(const w of S.walls){if(Math.abs(w.x-x)<=c+hw&&Math.abs(w.y-y)<=c+hh)return true}return false}
+function grow(){
+  const g=CFG.growth;if(S.bacs.length>=S.initial+g.capExtra)return;
+  const occ=new Set(S.bacs.map(b=>b.c+','+b.r));const emptyFrac=1-S.bacs.length/S.initial;
+  const born=[];
+  for(const b of S.bacs){
+    const rs=Object.keys(b.res0||b.res);if(!rs.length||b.stun>0)continue;
+    const pr=Math.max(...rs.map(d=>S.pressure[d]||0));
+    const ch=g.base*(emptyFrac+g.floor)*(1+g.pressK*pr);
+    if(Math.random()>ch)continue;
+    const ns=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,c])=>[b.c+a,b.r+c]).filter(([c,r])=>c>=0&&c<S.cols&&r>=0&&r<S.rows&&!occ.has(c+','+r));
+    if(!ns.length)continue;
+    const [c,r]=pick(ns);occ.add(c+','+r);born.push({c,r,sp:b.sp,res:Object.assign({},b.res0||b.res),small:b.small,weak:false,hp:CFG.hp,sens:0,stun:0,flash:.4,ph:rnd(0,6.28)});
+    if(S.bacs.length+born.length>=S.initial+g.capExtra)break;
+  }
+  if(born.length){S.bacs.push(...born);S.seen.grow=1;const q=pos(born[0]);msg(q.x,q.y-14,'耐性菌が増えた','#ff9ad5');beep(240,.06,'triangle')}
+}
+function hurt(){S.lives--;S.player.inv=CFG.player.invuln;S.shake=.25;spark(S.player.x,CFG.playerY,'#ff5a5a',14);beep(90,.25,'sawtooth');if(S.lives<=0)gameOver()}
+function gameOver(){S.mode='over';showOverlay('over')}
+function stageClear(){
+  S.score+=S.lives*200;
+  if(S.stage>=CFG.stages.length-1){S.mode='final';showOverlay('final')}else{S.mode='clear';showOverlay('clear')}
+}
+
+/* ===================== 描画 ===================== */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function resFrac(){if(!S.bacs.length)return 0;return S.bacs.filter(b=>Object.keys(b.res).length||b.res0).length/S.bacs.length}
+function drawBac(b,x,y){
+  const sp=SP[b.sp],memb=Object.keys(b.res).length>0,multi=Object.keys(b.res).length>=2;
+  cx.save();cx.translate(x,y);cx.scale(sc(b),sc(b));
+  if(b.stun>0)cx.translate(rnd(-1.5,1.5),rnd(-1.5,1.5));
+  let fill=sp.col;
+  if(b.weak){const g=cx.createLinearGradient(-18,0,18,0);[[0,'A'],[.34,'A'],[.34,'B'],[.67,'B'],[.67,'C'],[1,'C']].forEach(([o,d])=>g.addColorStop(o,DRUGCOL[d]));fill=g}
+  else if(b.flash>0)fill=blend(sp.col,'#ffffff',.5);
+  cx.fillStyle=fill;cx.strokeStyle='rgba(0,0,0,.45)';cx.lineWidth=2;
+  if(b.sp==='ecoli'){rr(-16,-9,32,18,9)}
+  else if(b.sp==='pseudo'){rr(-17,-8,34,16,8);cx.strokeStyle=b.weak?'#ddd':sp.col;cx.lineWidth=2;cx.beginPath();cx.moveTo(-17,0);for(let i=1;i<=5;i++)cx.lineTo(-17-i*3,Math.sin(S.t*8+i)*3);cx.stroke()}
+  else{for(const [dx,dy] of [[-6,-4],[6,-4],[0,6]]){cx.beginPath();cx.arc(dx,dy,9,0,6.28);cx.fill();cx.strokeStyle='rgba(0,0,0,.4)';cx.lineWidth=1.5;cx.stroke()}}
+  // 顔
+  cx.fillStyle='#fff';
+  if(b.stun>0){cx.strokeStyle='#111';cx.lineWidth=1.6;for(const ex of [-4,4]){cx.beginPath();cx.moveTo(ex-2,-4);cx.lineTo(ex+2,0);cx.moveTo(ex+2,-4);cx.lineTo(ex-2,0);cx.stroke()}}
+  else{for(const ex of [-4,4]){cx.beginPath();cx.arc(ex,-2,3,0,6.28);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(ex+.5,-1.5,1.5,0,6.28);cx.fill();cx.fillStyle='#fff'}}
+  cx.strokeStyle='#111';cx.lineWidth=1.3;cx.beginPath();cx.arc(0,3,3,0.1,3.04);cx.stroke();
+  // 膜(耐性): 電気で壊せる
+  if(memb){
+    cx.fillStyle='rgba(176,108,255,.10)';cx.strokeStyle='#d9a6ff';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(0,0,25,20,0,0,6.28);cx.fill();cx.stroke();
+    if(multi){cx.setLineDash([4,3]);cx.lineWidth=2;cx.beginPath();cx.ellipse(0,0,29,24,0,0,6.28);cx.stroke();cx.setLineDash([])}
+  }
+  if(b.res0&&b.sens>0){ // 膜が壊れている間: 光と、もどるまでの残り時間
+    cx.strokeStyle='#7df9ff';cx.lineWidth=2;cx.shadowColor='#7df9ff';cx.shadowBlur=10;
+    for(let k=0;k<3;k++){cx.beginPath();let a=rnd(0,6.28);cx.moveTo(Math.cos(a)*16,Math.sin(a)*16);for(let i2=1;i2<=3;i2++){a+=rnd(-.5,.5);cx.lineTo(Math.cos(a)*(16+i2*4),Math.sin(a)*(16+i2*4))}cx.stroke()}
+    cx.shadowBlur=0;cx.setLineDash([3,5]);cx.strokeStyle='rgba(217,166,255,.7)';cx.beginPath();cx.ellipse(0,0,25,20,0,0,6.28);cx.stroke();cx.setLineDash([]);
+    cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.beginPath();cx.arc(0,0,22,-1.57,-1.57+6.28*b.sens/CFG.elec.sens);cx.stroke();
+  }
+  cx.restore();
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();cx.fill();cx.stroke()}
+function draw(){
+  const W=CFG.W,H=CFG.H,rf=resFrac();
+  cx.save();if(S.shake>0)cx.translate(rnd(-3,3),rnd(-3,3));
+  // 背景: 耐性菌が優勢になるほど、青 → 赤紫へ
+  const top=blend('#0a1a3a','#3d0c3a',rf),bot=blend('#050a1a','#1c0518',rf);
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.strokeStyle='rgba(255,255,255,.04)';cx.lineWidth=1;for(let i=0;i<W;i+=30){cx.beginPath();cx.moveTo(i,80);cx.lineTo(i,CFG.playerY+20);cx.stroke()}
+  // HUD
+  cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(0,0,W,80);
+  cx.font='bold 13px sans-serif';cx.textBaseline='middle';cx.fillStyle='#e9eeff';cx.textAlign='left';
+  cx.fillText('ステージ '+(S.stage+1)+'  '+CFG.stages[S.stage].name,8,14);
+  cx.textAlign='right';cx.fillText('得点 '+String(S.score).padStart(5,'0'),W-8,14);
+  cx.textAlign='left';cx.fillStyle='#ff6b8b';cx.fillText('♥'.repeat(Math.max(0,S.lives)),8,32);
+  cx.font='10px sans-serif';cx.fillStyle='#9fb0e6';cx.textAlign='right';cx.fillText('虹色=どの薬でも / 小さい=当たりにくい / 膜=電気で壊す',W-8,32);
+  // 薬の相性ヒント
+  const present=[...new Set(CFG.stages[S.stage].rows)];const cw=W/present.length;
+  present.forEach((k,i)=>{
+    const x0=i*cw+8;cx.fillStyle='rgba(255,255,255,.06)';cx.fillRect(i*cw+3,44,cw-6,32);
+    const dummy={sp:k,res:{},hp:1,sens:0,stun:0,flash:0,ph:0};cx.save();cx.scale(.5,.5);drawBac(dummy,(x0+10)*2,60*2);cx.restore();
+    cx.fillStyle='#cfd8ff';cx.font='10px sans-serif';cx.textAlign='left';cx.fillText(SP[k].name,x0+22,53);
+    cx.font='bold 12px sans-serif';cx.fillStyle=DRUGCOL[SP[k].strong];cx.fillText('→ 薬'+SP[k].strong,x0+22,68);
+  });
+  // 細菌
+  for(const b of S.bacs){const q=pos(b);drawBac(b,q.x,q.y)}
+  // バイオフィルムの壁
+  for(const w of S.walls){const c=CFG.wall.cell;cx.fillStyle=['#c9b26a','#bfa75c','#d3bd78','#b59e55','#c4ad5f'][w.sh];cx.fillRect(w.x-c/2,w.y-c/2,c-.5,c-.5);cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(w.x-c/2+1,w.y-c/2+1,3,2)}
+  // 敵弾
+  for(const s of S.shots){cx.fillStyle='#8a5cf6';cx.beginPath();cx.arc(s.x,s.y,5,0,6.28);cx.fill();cx.fillStyle='#d8c4ff';cx.beginPath();cx.arc(s.x-1.5,s.y-1.5,1.5,0,6.28);cx.fill()}
+  // 薬の弾
+  for(const bl of S.bullets){cx.save();cx.translate(bl.x,bl.y);cx.fillStyle=DRUGCOL[bl.d];cx.strokeStyle='#fff';cx.lineWidth=1.5;
+    if(bl.d==='N'){star(0,0,9,4.5)}else{cx.beginPath();cx.roundRect?cx.roundRect(-4,-9,8,18,4):cx.rect(-4,-9,8,18);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.font='bold 8px sans-serif';cx.textAlign='center';cx.fillText(bl.d,0,0)}cx.restore()}
+  // 電気
+  for(const bl of S.bolts){cx.strokeStyle='#7df9ff';cx.lineWidth=3;cx.shadowColor='#7df9ff';cx.shadowBlur=12;cx.beginPath();cx.moveTo(bl.x,bl.y+16);for(let i=1;i<=4;i++)cx.lineTo(bl.x+(i%2?6:-6),bl.y+16-i*8);cx.stroke();cx.shadowBlur=0}
+  // 自機
+  const p=S.player;if(!(p.inv>0&&Math.floor(S.t*14)%2)){
+    cx.save();cx.translate(p.x,CFG.playerY);cx.fillStyle='#cfd8ff';cx.strokeStyle='#000';cx.lineWidth=2;
+    cx.beginPath();cx.moveTo(-20,14);cx.lineTo(20,14);cx.lineTo(14,-2);cx.lineTo(-14,-2);cx.closePath();cx.fill();cx.stroke();
+    cx.fillStyle=DRUGCOL[S.sel];cx.fillRect(-4,-16,8,16);cx.strokeRect(-4,-16,8,16);
+    cx.fillStyle='#000';cx.font='bold 9px sans-serif';cx.textAlign='center';cx.fillText(S.sel==='N'?'★':S.sel,0,-7);
+    cx.restore()}
+  // 演出
+  for(const f of S.fx){cx.globalAlpha=Math.max(0,f.t*2);cx.fillStyle=f.col;cx.fillRect(f.x-2,f.y-2,4,4)}cx.globalAlpha=1;
+  cx.textAlign='center';cx.font='bold 12px sans-serif';
+  for(const t of S.texts){cx.globalAlpha=Math.min(1,t.t*2);cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText(t.text,t.x,t.y);cx.fillStyle=t.col;cx.fillText(t.text,t.x,t.y)}cx.globalAlpha=1;
+  // 下部パネル
+  cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(0,540,W,60);
+  cx.textAlign='left';cx.font='bold 11px sans-serif';cx.fillStyle='#7df9ff';cx.fillText('⚡ 電気エネルギー',8,553);
+  cx.strokeStyle='#7df9ff';cx.lineWidth=1.5;cx.strokeRect(8,562,160,12);
+  cx.fillStyle=S.energy>=CFG.elec.cost?'#7df9ff':'#3a6a78';cx.fillRect(9,563,158*S.energy/CFG.elec.max,10);
+  cx.fillStyle='#fff';cx.fillRect(8+160*CFG.elec.cost/CFG.elec.max,560,1.5,16);
+  cx.font='bold 11px sans-serif';cx.fillStyle='#e9eeff';cx.fillText('選択中の薬',200,553);
+  cx.fillStyle=DRUGCOL[S.sel];cx.font='bold 22px sans-serif';cx.fillText(S.sel==='N'?'★新薬':'薬'+S.sel,200,578);
+  if(CFG.stages[S.stage].novel){cx.fillStyle='#ffe066';cx.font='bold 11px sans-serif';cx.textAlign='right';cx.fillText('新薬 残り '+S.novel,W-8,578)}
+  // 枠の色
+  cx.strokeStyle=blend('#2b3a6b','#d23a9a',rf);cx.lineWidth=3;cx.strokeRect(1.5,1.5,W-3,H-3);
+  cx.restore();
+}
+function star(x,y,R,r){cx.beginPath();for(let i=0;i<10;i++){const a=-1.57+i*.628,rad=i%2?r:R;cx.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}cx.closePath();cx.fill();cx.stroke()}
+
+/* ===================== 画面(オーバーレイ) ===================== */
+const ov=document.getElementById('ov'),ovBox=document.getElementById('ovBox');
+const DISC='このゲームは研究テーマを説明するための教育用モデルであり、治療方針を示すものではありません。';
+const TEXT={
+  title:()=>`<h1>バクテリア・インベーダー</h1><p>迫ってくる細菌を、<b>薬</b>と<b>電気</b>で迎え撃て!</p>
+   <p class="learn">・細菌の色は、よく効く薬の色です(緑=薬A、青=薬B、オレンジ=薬C)。<br>・虹色の菌は弱い株で、どの薬でも倒せます。<br>・小さい菌は、薬が当たりにくい(効きにくい)菌です。<br>・紫の膜をもつ菌は耐性菌です。⚡電気で膜をしばらくの間だけ壊し、その間に本来の薬を撃ちます。電気だけでは倒せません。<br>・黄土色の壁(バイオフィルム)は、薬も敵の攻撃も通しません。電気だけが通り抜け、通った所は消えます。</p>
+   <p class="small">科学的な内容は、教育のために単純化しています。電気で耐性菌に薬が効くようになるという設定は、研究の着想を表すゲーム上のモデルで、すべての細菌・薬で確かめられた現象ではありません。<br>${DISC}</p>
+   <button data-go="start">はじめる</button>`,
+  intro:n=>[
+   `<h2>ステージ1: 薬が効く</h2><p class="learn">細菌の色は、よく効く薬の色です。同じ色の薬を選んで撃とう(上の「→ 薬A」が目安)。<br><b>虹色</b>の菌は弱い株で、どの薬でも倒せます。<b>小さい菌</b>は当たりにくい(薬が効きにくい)菌です。</p>`,
+   `<h2>ステージ2: 耐性菌がいる</h2><p class="learn">黄土色の壁は<b>バイオフィルム</b>です。薬も敵の攻撃も通しませんが、⚡電気だけは通り抜けて、通った所のバイオフィルムを消します。<br><b>紫の膜</b>をもつ菌は耐性菌です。本来よく効くはずの薬(菌の色の薬)が効かなくなっています。<br>⚡電気を当てると、膜がしばらくの間だけ壊れて、菌の色の薬が効きます。時間がたつと膜はもどります。電気だけでは倒せません。</p>`,
+   `<h2>ステージ3: 耐性菌が増える</h2><p class="learn">薬が効く菌が減ると、残った耐性菌が増えて、全体の色が赤紫に変わっていきます。耐性菌は、最初から少数いたものが選ばれて増えます(突然生まれるわけではありません)。<br>電気で膜を壊して、すぐに本来の薬で倒そう。困ったときだけ、数に限りのある<b>★新薬</b>が使えます。</p>`,
+   `<h2>ステージ4: 薬の選びミス</h2><p class="learn">緑膿菌には薬A、大腸菌には薬Bが効きます。緑膿菌の中には、AにもBにも耐性の膜つきの菌が少数いて、薬を使い続けると相対的に増えていきます。<br>電気で膜を壊して、すぐに本来の薬Aで倒そう。</p>`
+  ][n]+`<button data-go="play">スタート</button>`,
+  clear:n=>`<h2>ステージ${n+1} クリア!</h2><p>得点 ${S.score}</p><p class="learn"><b>ここで学んだこと</b><br>${[
+   '菌ごとに、よく効く薬がちがいます。弱い株はどの薬でも効くことがありますが、菌に合った薬を選ぶことが大切です。',
+   '耐性菌は、本来効くはずの薬が効かなくなった菌です。このゲームでは、電気で膜を一時的に壊すと元の薬が効くと設定しています(ゲーム上のモデルです)。',
+   '薬を使うと、薬が効く菌が減り、もともといた耐性菌が相対的に増えます。これを「選択」といいます。',
+   '薬の選びミスは、耐性菌が増える原因になりえます。ただし、間違えると必ず耐性ができるわけではなく、条件を単純化したモデルです。'][n]}</p><button data-go="next">次のステージへ</button>`,
+  over:()=>`<h2>ゲームオーバー</h2><p>得点 ${S.score}</p><p class="small">ヒント: 菌の色の薬を選び、紫の膜の菌には、先に電気を当てよう。</p><button data-go="retry">このステージをやり直す</button><br><button data-go="title" style="background:#35406b;font-size:13px">タイトルへ</button>`,
+  final:()=>`<h2>全ステージ クリア!</h2><p>得点 ${S.score}</p><p class="learn">薬を正しく選んで使うこと(適正使用)と、薬が効かなくなった菌に対抗する新しい技術の研究は、どちらも大切です。</p><p class="small">${DISC}</p><button data-go="title">タイトルへ</button>`
+};
+function showOverlay(k){
+  const html=k==='intro'?TEXT.intro(S.stage):(k==='clear'?TEXT.clear(S.stage):TEXT[k]());
+  ovBox.innerHTML=html;ov.style.display='flex';
+}
+function showIntro(){S.mode='intro';showOverlay('intro')}
+ov.addEventListener('click',e=>{const g=e.target.dataset&&e.target.dataset.go;if(g)go(g)});
+function go(g){
+  if(g==='start'){startGame();return}
+  if(g==='play'){ov.style.display='none';S.mode='play';return}
+  if(g==='next'){newStage(S.stage+1);showIntro();return}
+  if(g==='retry'){S.lives=CFG.player.lives;newStage(S.stage);showIntro();return}
+  if(g==='title'){S.mode='title';showOverlay('title')}
+}
+
+/* ===================== 入力・音・サイズ ===================== */
+addEventListener('keydown',e=>{
+  if([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
+  keys[e.key]=true;
+  if('1234'.includes(e.key)&&e.key)selectDrug('ABCN'['1234'.indexOf(e.key)]);
+  if(e.key==='p'||e.key==='P')togglePause();
+  if(e.key==='m'||e.key==='M')toggleMute();
+  if(e.key==='Enter'||(e.key===' '&&S.mode!=='play')){const b=ovBox.querySelector('button');if(ov.style.display==='flex'&&b)b.click()}
+});
+addEventListener('keyup',e=>{keys[e.key]=false});
+function hold(id,key){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[key]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}};const off=()=>{keys[key]=false};
+  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off)}
+hold('bL','L');hold('bR','R');hold('bF','F');hold('bE','Z');
+document.querySelectorAll('#ctl [data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();selectDrug(b.dataset.d)}));
+function syncButtons(){document.querySelectorAll('#ctl [data-d]').forEach(b=>{const d=b.dataset.d;b.classList.toggle('sel',S.sel===d);
+  if(d==='N'){const ok=CFG.stages[S.stage].novel>0;b.classList.toggle('off',!ok||S.novel<=0);b.textContent='★新薬'+(ok?' '+S.novel:'')}})}
+function togglePause(){if(S.mode==='play'){S.mode='pause';ovBox.innerHTML='<h2>一時停止中</h2><button data-go="resume">再開</button>';ov.style.display='flex'}else if(S.mode==='pause'){ov.style.display='none';S.mode='play'}}
+document.getElementById('bPause').onclick=togglePause;
+ovBox.addEventListener('click',e=>{if(e.target.dataset.go==='resume')togglePause()});
+let AC=null;function toggleMute(){S.muted=!S.muted;document.getElementById('bMute').textContent=S.muted?'🔇 音オフ':'🔊 音オン';if(!S.muted&&!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}}
+document.getElementById('bMute').onclick=toggleMute;
+function beep(f,d,type){if(S.muted||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(_){}}
+function fit(){
+  const app=document.getElementById('app'),bar=document.getElementById('bar'),ctl=document.getElementById('ctl'),foot=document.getElementById('foot');
+  const availH=innerHeight-bar.offsetHeight-ctl.offsetHeight-foot.offsetHeight-14,availW=Math.min(innerWidth-16,520);
+  const w=Math.max(220,Math.min(availW,availH*CFG.W/CFG.H));cv.style.width=w+'px';cv.style.height=(w*CFG.H/CFG.W)+'px';
+  document.getElementById('stage').style.width=w+'px';document.getElementById('stage').style.height=(w*CFG.H/CFG.W)+'px';
+}
+addEventListener('resize',fit);
+let last=0;const eb=document.getElementById('bE');function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;update(dt);draw();eb.style.setProperty('--e',(100*S.energy/CFG.elec.max)+'%');eb.classList.toggle('low',S.energy<CFG.elec.cost);requestAnimationFrame(loop)}
+window.BI={S,CFG,SP,elecHit,update,newStage,fireDrug,fireElec,selectDrug,keys,pos,go};
+newStage(0);showOverlay('title');fit();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

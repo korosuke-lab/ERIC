@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta content="noindex,nofollow" name="robots"/><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>ERIC PROJECT | ONE HEALTH</title><style>.participant-link{display:block;text-align:right;color:var(--accent);font-weight:700;text-decoration:none;margin-bottom:12px}</style></head><body>
+
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Zen+Kaku+Gothic+New:wght@700;900&amp;display=swap" rel="stylesheet"/>
+<style>
+/* Layout: 1カラムの読み物型。上部にプロジェクト名、続けて概要・お知らせ・進め方・メンバー・資料の順に並べる */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --fg: #16202e;
+  --muted: #5b6676;
+  --line: #d9dee6;
+  --accent: #2a4bd7;
+  --accent-soft: #e4e9fb;
+  --ok: #17794a;
+  --ok-soft: #dff3e8;
+  --warn: #9a5b00;
+  --warn-soft: #fbecd0;
+  --f-display: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --f-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1520;
+    --surface: #172030;
+    --fg: #e6ebf3;
+    --muted: #9aa6b8;
+    --line: #2a3548;
+    --accent: #8ea4ff;
+    --accent-soft: #232e55;
+    --ok: #5fd39a;
+    --ok-soft: #173a2b;
+    --warn: #f0b95c;
+    --warn-soft: #3d2d10;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1520;
+  --surface: #172030;
+  --fg: #e6ebf3;
+  --muted: #9aa6b8;
+  --line: #2a3548;
+  --accent: #8ea4ff;
+  --accent-soft: #232e55;
+  --ok: #5fd39a;
+  --ok-soft: #173a2b;
+  --warn: #f0b95c;
+  --warn-soft: #3d2d10;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.8;
+  padding-block: 0 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+
+header { padding-block: 40px 24px; }
+.lock {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em;
+  color: var(--accent); background: var(--accent-soft);
+  padding: 4px 12px; border-radius: 999px;
+}
+.lock svg { width: 13px; height: 13px; flex: none; }
+h1 {
+  font-family: var(--f-display); font-weight: 900;
+  font-size: clamp(26px, 7vw, 38px); line-height: 1.3;
+  margin: 18px 0 12px; text-wrap: balance;
+}
+.lead { color: var(--muted); margin: 0; max-width: 34em; }
+
+nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+nav ul { list-style: none; margin: 0 auto; padding: 0; max-width: 760px; display: flex; gap: 4px; overflow-x: auto; }
+nav a {
+  display: block; padding: 12px 12px; white-space: nowrap;
+  font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+nav a:hover { color: var(--fg); border-bottom-color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+
+section { padding-top: 44px; scroll-margin-top: 56px; }
+h2 {
+  font-family: var(--f-display); font-weight: 900; font-size: 22px;
+  margin: 0 0 16px; text-wrap: balance;
+}
+p { margin: 0 0 12px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.panel p:last-child { margin-bottom: 0; }
+.goals { display: grid; gap: 12px; margin: 16px 0 0; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.goals div { min-width: 0; }
+.goals dt { font-size: 12px; font-family: var(--f-mono); letter-spacing: .06em; color: var(--muted); }
+.goals dd { margin: 2px 0 0; font-weight: 500; }
+
+.grant { margin: 18px 0 0; font-size: 13px; font-weight: 500; color: var(--accent); line-height: 1.6; }
+.grant + h1 { margin-top: 6px; }
+
+.figs { display: grid; gap: 20px; margin-top: 20px; }
+.fig { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 8px; }
+.fig img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.fig figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.6; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.fig figcaption a { color: var(--accent); white-space: nowrap; }
+
+/* news */
+.tl { list-style: none; margin: 0; padding: 0; position: relative; }
+.tl::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+.tl li { position: relative; padding: 0 0 22px 32px; }
+.tl li:last-child { padding-bottom: 0; }
+.tl li::before { content: ""; position: absolute; left: 0; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
+.tl li.now::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.date { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl h3 { margin: 0; font-size: 16px; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.tl p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.pill { font-size: 11px; font-weight: 700; padding: 1px 9px; border-radius: 999px; line-height: 1.7; }
+.pill.now { background: var(--accent-soft); color: var(--accent); }
+.pill.todo { background: var(--warn-soft); color: var(--warn); }
+
+/* method */
+.method { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.method li { display: grid; grid-template-columns: 96px 1fr; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
+.method b { font-family: var(--f-display); font-weight: 700; color: var(--accent); }
+.method span { min-width: 0; color: var(--muted); }
+@media (max-width: 480px) { .method li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* members */
+.members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.members li { display: flex; align-items: center; gap: 14px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.members li.lead-member { border-color: var(--accent); }
+.av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--f-display); font-weight: 900; }
+.members b { display: block; font-weight: 700; line-height: 1.4; }
+.members span { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+.note { margin: 14px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-family: var(--f-mono); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* schedule: 一番上の「提出予定」。次の期限を大きく、その下に期限ごとの書類 */
+#schedule { padding-top: 8px; }
+.sc-sub { margin: -8px 0 16px; font-size: 13px; color: var(--muted); }
+.sc-next { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; padding: 18px 20px; display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; align-items: center; }
+.sc-next .big { font-family: var(--f-display); font-weight: 900; font-size: clamp(34px, 10vw, 52px); line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.sc-next .big small { font-size: .38em; font-weight: 700; margin-left: 2px; }
+.sc-next .lbl { font-size: 12px; font-family: var(--f-mono); letter-spacing: .06em; color: var(--muted); }
+.sc-next .what { font-weight: 700; font-size: 16px; line-height: 1.5; }
+.sc-next .when { font-size: 13px; color: var(--muted); }
+@media (max-width: 480px) { .sc-next { grid-template-columns: 1fr; } }
+.sc-role { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 6px; font-size: 13px; color: var(--muted); }
+.sc-role .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.sc-role button { font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: transparent; border: 0; padding: 7px 16px; cursor: pointer; }
+.sc-role button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.sc-role button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sc-group { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.sc-group.past { opacity: .75; }
+.sc-gh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.sc-gh .dt { font-family: var(--f-display); font-weight: 900; font-size: 18px; font-variant-numeric: tabular-nums; }
+.sc-gh .sp { flex: 1; }
+.pill.off { background: var(--accent-soft); color: var(--accent); }
+.pill.int { background: var(--warn-soft); color: var(--warn); }
+.pill.plan { background: var(--line); color: var(--muted); }
+.pill.late { background: var(--warn-soft); color: var(--warn); }
+.pill.cd { background: var(--ok-soft); color: var(--ok); }
+.sc-list { list-style: none; margin: 0; padding: 0; }
+.sc-list li { padding: 12px 18px; border-top: 1px solid var(--line); }
+.sc-list li:first-child { border-top: 0; }
+.sc-list b { display: block; font-weight: 700; line-height: 1.5; }
+.sc-list .w { font-family: var(--f-mono); font-size: 12px; color: var(--muted); margin-right: 8px; }
+.sc-list .t { display: block; margin-top: 2px; font-size: 14px; }
+.sc-list .n { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.sc-list .to { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.sc-notes { margin: 16px 0 0; padding: 14px 18px; border: 1px dashed var(--line); border-radius: 10px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.sc-notes ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+/* schedule editing */
+.sc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; }
+.sc-tools[hidden] { display: none; }
+.btn { font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 7px 16px; cursor: pointer; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); }
+.btn.pri { background: var(--accent); color: #fff; }
+.btn.warn { border-color: var(--warn); color: var(--warn); }
+.btn.sm { padding: 3px 11px; font-size: 12px; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sc-msg { font-size: 12.5px; color: var(--muted); min-height: 1.4em; }
+.sc-msg.err { color: var(--warn); }
+.sc-edit .sc-list li { display: block; }
+.sc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.sc-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sc-chk input { width: 18px; height: 18px; accent-color: var(--ok); }
+.sc-list li.done b, .sc-list li.done .t { text-decoration: line-through; color: var(--muted); }
+.pill.fin { background: var(--ok-soft); color: var(--ok); }
+.sc-form { display: grid; gap: 10px; padding: 14px 18px; background: var(--accent-soft); border-top: 1px solid var(--line); }
+.sc-form label { display: grid; gap: 3px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.sc-form input, .sc-form select, .sc-form textarea { font: inherit; font-size: 14px; font-weight: 400; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 100%; min-width: 0; }
+.sc-form textarea { min-height: 54px; resize: vertical; }
+.sc-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gamebox { padding: 12px; }
+.gamebox iframe { display: block; width: 100%; height: 820px; border: 0; border-radius: 8px; background: #070d1f; }
+@media (max-width: 480px) { .gamebox { padding: 6px; } .gamebox iframe { height: 780px; } }
+.sc-form input:focus-visible,.sc-form select:focus-visible, .sc-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 480px) { .sc-form .row2 { grid-template-columns: 1fr; } }
+header { text-align: center; }
+header .lead, header h1, header .grant { margin-inline: auto; }
+.hero { margin: 20px 0 0; }
+.hero img { display: block; width: 100%; max-width: 560px; height: auto; margin-inline: auto; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.songbtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 0; }
+.songbtn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; font-size: 14px; }
+.songbtn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.songpanel { display: grid; gap: 14px; }
+.trk { display: grid; gap: 6px; }
+.trkh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.trkh span { font-size: 14px; font-weight: 700; }
+.trkh a { text-decoration: none; }
+.songpanel audio { width: 100%; height: 40px; }
+.songnote { margin: 0; font-size: 12px; color: var(--muted); }
+</style>
+<div class="wrap">
+<header><a class="participant-link" href="#participants">参加者専用エリア ›</a>
+<span class="lock">ERIC PROJECT / 一般公開用プレビュー</span>
+<p class="grant">防衛装備庁 令和8年度 安全保障技術研究推進制度(防衛省ファンディング)</p>
+<h1>抗菌薬耐性菌を含む微生物の革新的電気応答性感染制御技術の開発</h1>
+<p class="lead">人・動物・環境の健康をつなぐ One Health の視点から、新しい感染制御技術の可能性を探る。</p>
+</header>
+<div class="hero"><a href="hero-onehealth.jpg" rel="noopener" target="_blank"><img alt="One Health: Beyond Every Border。地球とそれを囲む研究者、人、動物、植物、水、細菌のイメージ。Weak Electric Disinfection Project Anthem" src="hero-onehealth.jpg"/></a></div>
+<div aria-label="プロジェクトソングを再生" class="songbtns" role="group">
+<button aria-pressed="false" class="btn songbtn" data-t="anthem-en" type="button"><span class="ic">▶</span> English ver.</button>
+<button aria-pressed="false" class="btn songbtn" data-t="anthem-ja" type="button"><span class="ic">▶</span> 日本語 ver.</button>
+</div>
+<nav aria-label="ページ内メニュー">
+<ul>
+
+<li><a href="#about">概要</a></li>
+
+
+
+
+<li><a href="#song">曲</a></li>
+<li><a href="#game">試作ゲーム</a></li>
+<li><a href="#participants">参加者専用</a></li></ul>
+</nav>
+
+<section id="about">
+<h2>概要</h2>
+<div class="panel">
+<p>抗菌薬耐性（AMR）への対策として、電気刺激を利用した微生物制御の可能性を研究しています。感染制御への応用を目指す研究段階の取り組みであり、治療効果や安全性が確立された方法ではありません。</p>
+<dl class="goals">
+<div><dt>課題名</dt><dd>抗菌薬耐性菌を含む微生物の革新的電気応答性感染制御技術の開発</dd></div>
+<div><dt>制度</dt><dd>令和8年度 安全保障技術研究推進制度(防衛省ファンディング) 委託事業 タイプA</dd></div>
+<div><dt>関係機関</dt><dd>防衛装備庁</dd></div>
+</dl>
+</div>
+
+</section>
+
+
+
+
+<section id="song">
+<h2>プロジェクトソング「ONE HEALTH ― Beyond Every Border」</h2>
+<div class="panel songpanel">
+<div class="trk"><div class="trkh"><span>English ver.</span></div><audio controls="" id="anthem-en" preload="none" src="anthem-en.mp3"></audio></div>
+<div class="trk"><div class="trkh"><span>日本語 ver.</span></div><audio controls="" id="anthem-ja" preload="none" src="anthem-ja.mp3"></audio></div>
+
+</div>
+</section>
+<section id="game">
+<h2>試作ゲーム: バクテリア・インベーダー</h2>
+<p class="sc-sub">研究の着想を遊びながら学ぶための教育用試作ゲームです。</p>
+<div class="panel gamebox">
+<iframe allow="autoplay" id="gameFrame" loading="lazy" src="game/index.html" title="バクテリア・インベーダー(試作)"></iframe>
+<p class="note">パソコンでは、ゲーム画面を一度クリックしてから、キーで操作します(E 薬 / Space 電気 / ← → 移動 / 1〜4 薬の選択)。スマホでは、画面下のボタンで操作します。<a href="game/index.html" rel="noopener" target="_blank">別のウィンドウで開く</a></p>
+<p class="note">教育用の単純化したモデルです。電気で耐性菌に薬が効くようになる、という設定は、研究の着想を表すゲーム上のもので、確かめられた現象ではありません。治療方針を示すものでもありません。</p>
+</div>
+</section>
+<section id="participants"><h2>プロジェクト参加者専用</h2><div class="panel"><p>書類提出予定・内部資料・進捗管理は、アクセス権限を設定した別の環境で扱います。</p><p class="note">参加者用の入口は準備中です。現段階では内部資料やログイン情報をこの公開ページに掲載していません。</p></div></section><footer>ERIC PROJECT · 公開用プレビュー（公開承認前）</footer>
+</div>
+
+<script>
+(function(){
+  var au=document.querySelectorAll('.songpanel audio'), bt=document.querySelectorAll('.songbtn');
+  function sync(){ bt.forEach(function(b){ var a=document.getElementById(b.dataset.t); var on=a&&!a.paused; b.setAttribute('aria-pressed',on?'true':'false'); b.querySelector('.ic').textContent=on?'❚❚':'▶'; }); }
+  au.forEach(function(x){
+    x.addEventListener('play',function(){ au.forEach(function(y){ if(y!==x) y.pause(); }); sync(); });
+    x.addEventListener('pause',sync); x.addEventListener('ended',sync);
+  });
+  bt.forEach(function(b){ b.addEventListener('click',function(){ var a=document.getElementById(b.dataset.t); if(!a) return; if(a.paused){ var p=a.play(); if(p&&p.catch) p.catch(function(){}); } else a.pause(); }); });
+})();
+</script>
+
+</body></html>

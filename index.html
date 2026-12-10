@@ -229,33 +229,38 @@ header .lead, header h1, header .grant { margin-inline: auto; }
 .trkh a { text-decoration: none; }
 .songpanel audio { width: 100%; height: 40px; }
 .songnote { margin: 0; font-size: 12px; color: var(--muted); }
+/* Compact button navigation: content opens only when selected. */
+.project-menu{position:static;border:0;margin:24px 0 0;padding:0;background:transparent}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu-btn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:78px;padding:12px 30px 12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);text-align:left;font-family:var(--f-body);cursor:pointer}
+.menu-btn strong{font:700 14px var(--f-mono);letter-spacing:.08em;color:var(--accent)}
+.menu-btn span{font-size:13px;font-weight:700;line-height:1.45}
+.menu-btn i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:18px;color:var(--accent)}
+.menu-btn:hover,.menu-btn:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
+.menu-btn[aria-expanded=true]{background:var(--accent-soft);border-color:var(--accent)}
+.menu-btn.member-btn{border-style:dashed}
+.menu-panel{padding-top:24px;scroll-margin-top:16px}
+.songbtns{margin:0 0 12px}
+footer{margin-top:28px}
+@media(min-width:700px){.menu-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.menu-btn{min-height:92px;padding-left:12px}.menu-btn span{font-size:12px}}
 </style>
 <div class="wrap">
 <header><a class="participant-link" href="#participants">参加者専用エリア ›</a>
-<span class="lock">ERIC PROJECT / 一般公開用プレビュー</span>
+<span class="lock">ERIC PROJECT / ONE HEALTH</span>
 <p class="grant">防衛装備庁 令和8年度 安全保障技術研究推進制度(防衛省ファンディング)</p>
 <h1>抗菌薬耐性菌を含む微生物の革新的電気応答性感染制御技術の開発</h1>
 <p class="lead">人・動物・環境の健康をつなぐ One Health の視点から、新しい感染制御技術の可能性を探る。</p>
 </header>
 <div class="hero"><a href="hero-onehealth.jpg" rel="noopener" target="_blank"><img alt="One Health: Beyond Every Border。地球とそれを囲む研究者、人、動物、植物、水、細菌のイメージ。Weak Electric Disinfection Project Anthem" src="hero-onehealth.jpg"/></a></div>
-<div aria-label="プロジェクトソングを再生" class="songbtns" role="group">
-<button aria-pressed="false" class="btn songbtn" data-t="anthem-en" type="button"><span class="ic">▶</span> English ver.</button>
-<button aria-pressed="false" class="btn songbtn" data-t="anthem-ja" type="button"><span class="ic">▶</span> 日本語 ver.</button>
-</div>
-<nav aria-label="ページ内メニュー">
-<ul>
 
-<li><a href="#about">概要</a></li>
+<nav class="project-menu" aria-label="プロジェクトメニュー"><div class="menu-grid">
+<button type="button" class="menu-btn" data-panel="about" aria-controls="about" aria-expanded="false"><strong>ABOUT</strong><span>研究概要</span><i aria-hidden="true">＋</i></button>
+<button type="button" class="menu-btn" data-panel="song" aria-controls="song" aria-expanded="false"><strong>MUSIC</strong><span>プロジェクトソング</span><i aria-hidden="true">＋</i></button>
+<button type="button" class="menu-btn" data-panel="game" aria-controls="game" aria-expanded="false"><strong>GAME</strong><span>教育用ゲーム</span><i aria-hidden="true">＋</i></button>
+<button type="button" class="menu-btn member-btn" data-panel="participants" aria-controls="participants" aria-expanded="false"><strong>MEMBERS</strong><span>参加者専用</span><i aria-hidden="true">＋</i></button>
+</div></nav>
 
-
-
-
-<li><a href="#song">曲</a></li>
-<li><a href="#game">試作ゲーム</a></li>
-<li><a href="#participants">参加者専用</a></li></ul>
-</nav>
-
-<section id="about">
+<section id="about" class="menu-panel" hidden>
 <h2>概要</h2>
 <div class="panel">
 <p>抗菌薬耐性（AMR）への対策として、電気刺激を利用した微生物制御の可能性を研究しています。感染制御への応用を目指す研究段階の取り組みであり、治療効果や安全性が確立された方法ではありません。</p>
@@ -271,24 +276,28 @@ header .lead, header h1, header .grant { margin-inline: auto; }
 
 
 
-<section id="song">
+<section id="song" class="menu-panel" hidden>
 <h2>プロジェクトソング「ONE HEALTH ― Beyond Every Border」</h2>
+<div aria-label="プロジェクトソングを再生" class="songbtns" role="group">
+<button aria-pressed="false" class="btn songbtn" data-t="anthem-en" type="button"><span class="ic">▶</span> English ver.</button>
+<button aria-pressed="false" class="btn songbtn" data-t="anthem-ja" type="button"><span class="ic">▶</span> 日本語 ver.</button>
+</div>
 <div class="panel songpanel">
 <div class="trk"><div class="trkh"><span>English ver.</span></div><audio controls="" id="anthem-en" preload="none" src="anthem-en.mp3"></audio></div>
 <div class="trk"><div class="trkh"><span>日本語 ver.</span></div><audio controls="" id="anthem-ja" preload="none" src="anthem-ja.mp3"></audio></div>
 
 </div>
 </section>
-<section id="game">
+<section id="game" class="menu-panel" hidden>
 <h2>試作ゲーム: バクテリア・インベーダー</h2>
 <p class="sc-sub">研究の着想を遊びながら学ぶための教育用試作ゲームです。</p>
 <div class="panel gamebox">
-<iframe allow="autoplay" id="gameFrame" loading="lazy" src="game/index.html" title="バクテリア・インベーダー(試作)"></iframe>
+<iframe allow="autoplay" id="gameFrame" loading="lazy" data-src="game/index.html" title="バクテリア・インベーダー(試作)"></iframe>
 <p class="note">パソコンでは、ゲーム画面を一度クリックしてから、キーで操作します(E 薬 / Space 電気 / ← → 移動 / 1〜4 薬の選択)。スマホでは、画面下のボタンで操作します。<a href="game/index.html" rel="noopener" target="_blank">別のウィンドウで開く</a></p>
 <p class="note">教育用の単純化したモデルです。電気で耐性菌に薬が効くようになる、という設定は、研究の着想を表すゲーム上のもので、確かめられた現象ではありません。治療方針を示すものでもありません。</p>
 </div>
 </section>
-<section id="participants"><h2>プロジェクト参加者専用</h2><div class="panel"><p>書類提出予定・内部資料・進捗管理は、アクセス権限を設定した別の環境で扱います。</p><p class="note">参加者用の入口は準備中です。現段階では内部資料やログイン情報をこの公開ページに掲載していません。</p></div></section><footer>ERIC PROJECT · 公開用プレビュー（公開承認前）</footer>
+<section id="participants" class="menu-panel" hidden><h2>プロジェクト参加者専用</h2><div class="panel"><p>書類提出予定・内部資料・進捗管理は、アクセス権限を設定した別の環境で扱います。</p><p class="note">参加者用の入口は準備中です。現段階では内部資料やログイン情報をこの公開ページに掲載していません。</p></div></section><footer>ERIC PROJECT · 一般公開版</footer>
 </div>
 
 <script>
@@ -303,4 +312,24 @@ header .lead, header h1, header .grant { margin-inline: auto; }
 })();
 </script>
 
+<script>
+(function(){
+ var menu=document.querySelector('.project-menu'), buttons=Array.from(menu.querySelectorAll('button[data-panel]')), panels=buttons.map(function(b){return document.getElementById(b.dataset.panel)}), current=null, frame=document.getElementById('gameFrame');
+ function open(id,scroll,allowClose){
+  var next=panels.some(function(p){return p.id===id})?id:null;
+  if(allowClose&&current===next)next=null;
+  if(current==='song'&&next!=='song')document.querySelectorAll('.songpanel audio').forEach(function(a){a.pause()});
+  if(current==='game'&&next!=='game')frame.removeAttribute('src');
+  panels.forEach(function(p){p.hidden=p.id!==next});
+  buttons.forEach(function(b){var active=b.dataset.panel===next;b.setAttribute('aria-expanded',String(active));b.querySelector('i').textContent=active?'−':'＋'});
+  if(next==='game'&&!frame.hasAttribute('src'))frame.src=frame.dataset.src;
+  current=next;
+  if(scroll&&next){document.getElementById(next).scrollIntoView({block:'start',behavior:'auto'})}
+ }
+ buttons.forEach(function(b){b.addEventListener('click',function(){open(b.dataset.panel,true,true);history.replaceState(null,'',location.pathname+location.search+(current?'#'+current:''))})});
+ document.querySelector('.participant-link').addEventListener('click',function(e){e.preventDefault();open('participants',true,false);history.replaceState(null,'',location.pathname+location.search+'#participants')});
+ function fromHash(){open(location.hash.slice(1),Boolean(location.hash),false)}
+ window.addEventListener('hashchange',fromHash);fromHash();
+})();
+</script>
 </body></html>

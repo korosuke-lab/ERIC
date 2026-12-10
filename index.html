@@ -256,32 +256,38 @@ footer{margin-top:28px}
 .team-card strong,.team-card span{display:block;overflow-wrap:anywhere;line-height:1.5}
 .team-card strong{font-size:12px}.team-card span{font-size:11px;color:var(--muted);margin-top:3px}
 @media(max-width:540px){.team-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.team-card{grid-column:span 2;padding:9px 5px}.team-card:nth-child(4){grid-column:2/span 2}.team-card:nth-child(5){grid-column:4/span 2}.team-photo{width:min(100%,76px)}}
+/* Language and home-screen shortcut help */
+html:not([lang=en]) .en-copy,html[lang=en] .ja-copy{display:none!important}
+.top-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}.top-actions .participant-link{margin:0;font-size:12px}
+.language-switch{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}.language-switch button{font:700 13px var(--f-body);padding:7px 13px;border:0;background:transparent;color:var(--muted);cursor:pointer}.language-switch button[aria-pressed=true]{background:var(--accent);color:#fff}.language-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.install-help{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}.install-help summary{padding:11px 13px;cursor:pointer;font-weight:700;color:var(--accent)}.install-body{padding:0 15px 14px}.install-body h3{font-size:14px;margin:12px 0 3px}.install-body ol{margin:0;padding-left:1.5em}.install-body li{margin-bottom:3px}
+.menu-btn span span,.team-card span span{font-size:inherit;color:inherit;margin:0}.team-card strong span{font-size:inherit;color:inherit;margin:0}
 </style>
 <div class="wrap">
-<header><a class="participant-link" href="#participants">参加者専用エリア ›</a>
+<header><div class="top-actions"><div class="language-switch" role="group" aria-label="Language / 言語"><button type="button" data-lang="ja" aria-pressed="true">日本語</button><button type="button" data-lang="en" aria-pressed="false">English</button></div><a class="participant-link" href="#participants"><span class="ja-copy">参加者専用エリア ›</span><span class="en-copy" lang="en">Members area ›</span></a></div>
 <span class="lock">ERIC PROJECT / ONE HEALTH</span>
-<p class="grant">防衛装備庁 令和8年度 安全保障技術研究推進制度(防衛省ファンディング)</p>
-<h1>抗菌薬耐性菌を含む微生物の革新的電気応答性感染制御技術の開発</h1>
-<p class="lead">人・動物・環境の健康をつなぐ One Health の視点から、新しい感染制御技術の可能性を探る。</p>
+<p class="grant"><span class="ja-copy">防衛装備庁 令和8年度 安全保障技術研究推進制度(防衛省ファンディング)</span><span class="en-copy" lang="en">ATLA · FY2026 Innovative Science and Technology Initiative for Security</span></p>
+<h1><span class="ja-copy">抗菌薬耐性菌を含む微生物の革新的電気応答性感染制御技術の開発</span><span class="en-copy" lang="en">Development of innovative electrically responsive infection control technology for microorganisms, including antimicrobial-resistant bacteria</span></h1>
+<p class="lead"><span class="ja-copy">人・動物・環境の健康をつなぐ One Health の視点から、新しい感染制御技術の可能性を探る。</span><span class="en-copy" lang="en">Exploring new approaches to infection control through One Health, connecting human, animal and environmental health.</span></p>
 </header>
 <div class="hero"><a href="hero-onehealth.jpg" rel="noopener" target="_blank"><img alt="One Health: Beyond Every Border。地球とそれを囲む研究者、人、動物、植物、水、細菌のイメージ。Weak Electric Disinfection Project Anthem" src="hero-onehealth.jpg"/></a></div>
 
-<section id="project-team" aria-labelledby="team-title"><div class="team-heading"><h2 id="team-title">PROJECT TEAM</h2><span>研究メンバー</span></div><div class="team-grid"><article class="team-card" data-member-slot="1"><div class="team-photo" role="img" aria-label="メンバー1の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong>研究代表者</strong><span>氏名・所属掲載予定</span></article><article class="team-card" data-member-slot="2"><div class="team-photo" role="img" aria-label="メンバー2の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong>研究メンバー 2</strong><span>氏名・所属掲載予定</span></article><article class="team-card" data-member-slot="3"><div class="team-photo" role="img" aria-label="メンバー3の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong>研究メンバー 3</strong><span>氏名・所属掲載予定</span></article><article class="team-card" data-member-slot="4"><div class="team-photo" role="img" aria-label="メンバー4の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong>研究メンバー 4</strong><span>氏名・所属掲載予定</span></article><article class="team-card" data-member-slot="5"><div class="team-photo" role="img" aria-label="メンバー5の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong>研究メンバー 5</strong><span>氏名・所属掲載予定</span></article></div></section>
+<section id="project-team" aria-labelledby="team-title"><div class="team-heading"><h2 id="team-title">PROJECT TEAM</h2><span><span class="ja-copy">研究メンバー</span><span class="en-copy" lang="en">Research team</span></span></div><div class="team-grid"><article class="team-card" data-member-slot="1"><div class="team-photo" role="img" aria-label="メンバー1の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong><span class="ja-copy">研究代表者</span><span class="en-copy" lang="en">Principal investigator</span></strong><span><span class="ja-copy">氏名・所属掲載予定</span><span class="en-copy" lang="en">Name / affiliation to be added</span></span></article><article class="team-card" data-member-slot="2"><div class="team-photo" role="img" aria-label="メンバー2の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong><span class="ja-copy">研究メンバー 2</span><span class="en-copy" lang="en">Research member 2</span></strong><span><span class="ja-copy">氏名・所属掲載予定</span><span class="en-copy" lang="en">Name / affiliation to be added</span></span></article><article class="team-card" data-member-slot="3"><div class="team-photo" role="img" aria-label="メンバー3の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong><span class="ja-copy">研究メンバー 3</span><span class="en-copy" lang="en">Research member 3</span></strong><span><span class="ja-copy">氏名・所属掲載予定</span><span class="en-copy" lang="en">Name / affiliation to be added</span></span></article><article class="team-card" data-member-slot="4"><div class="team-photo" role="img" aria-label="メンバー4の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong><span class="ja-copy">研究メンバー 4</span><span class="en-copy" lang="en">Research member 4</span></strong><span><span class="ja-copy">氏名・所属掲載予定</span><span class="en-copy" lang="en">Name / affiliation to be added</span></span></article><article class="team-card" data-member-slot="5"><div class="team-photo" role="img" aria-label="メンバー5の写真掲載予定"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M12 56v-5a20 20 0 0 1 40 0v5Z"/></svg></div><strong><span class="ja-copy">研究メンバー 5</span><span class="en-copy" lang="en">Research member 5</span></strong><span><span class="ja-copy">氏名・所属掲載予定</span><span class="en-copy" lang="en">Name / affiliation to be added</span></span></article></div></section>
 <nav class="project-menu" aria-label="プロジェクトメニュー"><div class="menu-grid">
-<button type="button" class="menu-btn" data-panel="about" aria-controls="about" aria-expanded="false"><strong>ABOUT</strong><span>研究概要</span><i aria-hidden="true">＋</i></button>
-<button type="button" class="menu-btn" data-panel="song" aria-controls="song" aria-expanded="false"><strong>MUSIC</strong><span>プロジェクトソング</span><i aria-hidden="true">＋</i></button>
-<button type="button" class="menu-btn" data-panel="game" aria-controls="game" aria-expanded="false"><strong>GAME</strong><span>教育用ゲーム</span><i aria-hidden="true">＋</i></button>
-<button type="button" class="menu-btn member-btn" data-panel="participants" aria-controls="participants" aria-expanded="false"><strong>MEMBERS</strong><span>参加者専用</span><i aria-hidden="true">＋</i></button>
+<button type="button" class="menu-btn" data-panel="about" aria-controls="about" aria-expanded="false"><strong>ABOUT</strong><span><span class="ja-copy">研究概要</span><span class="en-copy" lang="en">Research overview</span></span><i aria-hidden="true">＋</i></button>
+<button type="button" class="menu-btn" data-panel="song" aria-controls="song" aria-expanded="false"><strong>MUSIC</strong><span><span class="ja-copy">プロジェクトソング</span><span class="en-copy" lang="en">Project anthem</span></span><i aria-hidden="true">＋</i></button>
+<button type="button" class="menu-btn" data-panel="game" aria-controls="game" aria-expanded="false"><strong>GAME</strong><span><span class="ja-copy">教育用ゲーム</span><span class="en-copy" lang="en">Educational game</span></span><i aria-hidden="true">＋</i></button>
+<button type="button" class="menu-btn member-btn" data-panel="participants" aria-controls="participants" aria-expanded="false"><strong>MEMBERS</strong><span><span class="ja-copy">参加者専用</span><span class="en-copy" lang="en">Members only</span></span><i aria-hidden="true">＋</i></button>
 </div></nav>
-
+<details class="install-help"><summary><span class="ja-copy">スマホのホーム画面に追加する方法</span><span class="en-copy" lang="en">Add ERIC to your phone’s home screen</span></summary><div class="install-body"><div class="ja-copy"><p>ホーム画面にアイコンを置くと、次回からすぐに開けます。</p><h3>iPhone（Safari）</h3><ol><li>Safariでこのページを開く。</li><li>共有ボタン（四角から上向きの矢印）を押す。</li><li>「ホーム画面に追加」を選び、「追加」を押す。</li></ol><h3>Android（Chrome）</h3><ol><li>Chromeでこのページを開く。</li><li>右上の「︙」メニューを押す。</li><li>「ホーム画面に追加」または「アプリをインストール」を選び、画面の案内に従う。</li></ol><p class="note">端末やブラウザによって表示は異なります。ホーム画面のアイコンは公開サイトへのショートカットです。</p></div><div class="en-copy" lang="en"><p>Add a shortcut to open ERIC quickly from your home screen.</p><h3>iPhone (Safari)</h3><ol><li>Open this page in Safari.</li><li>Tap Share (the square with an upward arrow).</li><li>Choose Add to Home Screen, then tap Add.</li></ol><h3>Android (Chrome)</h3><ol><li>Open this page in Chrome.</li><li>Tap the three-dot menu.</li><li>Choose Add to Home screen or Install app and follow the prompts.</li></ol><p class="note">Labels may vary by device and browser. This shortcut opens the public website.</p></div></div></details>
 <section id="about" class="menu-panel" hidden>
-<h2>概要</h2>
+<h2><span class="ja-copy">概要</span><span class="en-copy" lang="en">Overview</span></h2>
 <div class="panel">
-<p>抗菌薬耐性（AMR）への対策として、電気刺激を利用した微生物制御の可能性を研究しています。感染制御への応用を目指す研究段階の取り組みであり、治療効果や安全性が確立された方法ではありません。</p>
+<p><span class="ja-copy">抗菌薬耐性（AMR）への対策として、電気刺激を利用した微生物制御の可能性を研究しています。感染制御への応用を目指す研究段階の取り組みであり、治療効果や安全性が確立された方法ではありません。</span><span class="en-copy" lang="en">We are investigating electrical stimulation as a potential approach to microbial control in response to antimicrobial resistance (AMR). This is research toward infection control; therapeutic efficacy and safety have not been established.</span></p>
 <dl class="goals">
-<div><dt>課題名</dt><dd>抗菌薬耐性菌を含む微生物の革新的電気応答性感染制御技術の開発</dd></div>
-<div><dt>制度</dt><dd>令和8年度 安全保障技術研究推進制度(防衛省ファンディング) 委託事業 タイプA</dd></div>
-<div><dt>関係機関</dt><dd>防衛装備庁</dd></div>
+<div><dt><span class="ja-copy">課題名</span><span class="en-copy" lang="en">Project title</span></dt><dd><span class="ja-copy">抗菌薬耐性菌を含む微生物の革新的電気応答性感染制御技術の開発</span><span class="en-copy" lang="en">Development of innovative electrically responsive infection control technology for microorganisms, including antimicrobial-resistant bacteria</span></dd></div>
+<div><dt><span class="ja-copy">制度</span><span class="en-copy" lang="en">Funding program</span></dt><dd><span class="ja-copy">令和8年度 安全保障技術研究推進制度(防衛省ファンディング) 委託事業 タイプA</span><span class="en-copy" lang="en">FY2026 Innovative Science and Technology Initiative for Security, commissioned project Type A</span></dd></div>
+<div><dt><span class="ja-copy">関係機関</span><span class="en-copy" lang="en">Relevant agency</span></dt><dd><span class="ja-copy">防衛装備庁</span><span class="en-copy" lang="en">Acquisition, Technology &amp; Logistics Agency (ATLA)</span></dd></div>
 </dl>
 </div>
 
@@ -291,27 +297,27 @@ footer{margin-top:28px}
 
 
 <section id="song" class="menu-panel" hidden>
-<h2>プロジェクトソング「ONE HEALTH ― Beyond Every Border」</h2>
+<h2><span class="ja-copy">プロジェクトソング「ONE HEALTH ― Beyond Every Border」</span><span class="en-copy" lang="en">Project anthem: ONE HEALTH — Beyond Every Border</span></h2>
 <div aria-label="プロジェクトソングを再生" class="songbtns" role="group">
 <button aria-pressed="false" class="btn songbtn" data-t="anthem-en" type="button"><span class="ic">▶</span> English ver.</button>
-<button aria-pressed="false" class="btn songbtn" data-t="anthem-ja" type="button"><span class="ic">▶</span> 日本語 ver.</button>
+<button aria-pressed="false" class="btn songbtn" data-t="anthem-ja" type="button"><span class="ic">▶</span> <span class="ja-copy">日本語 ver.</span><span class="en-copy" lang="en">Japanese version</span></button>
 </div>
 <div class="panel songpanel">
 <div class="trk"><div class="trkh"><span>English ver.</span></div><audio controls="" id="anthem-en" preload="none" src="anthem-en.mp3"></audio></div>
-<div class="trk"><div class="trkh"><span>日本語 ver.</span></div><audio controls="" id="anthem-ja" preload="none" src="anthem-ja.mp3"></audio></div>
+<div class="trk"><div class="trkh"><span><span class="ja-copy">日本語 ver.</span><span class="en-copy" lang="en">Japanese version</span></span></div><audio controls="" id="anthem-ja" preload="none" src="anthem-ja.mp3"></audio></div>
 
 </div>
 </section>
 <section id="game" class="menu-panel" hidden>
-<h2>試作ゲーム: バクテリア・インベーダー</h2>
-<p class="sc-sub">研究の着想を遊びながら学ぶための教育用試作ゲームです。</p>
+<h2><span class="ja-copy">試作ゲーム: バクテリア・インベーダー</span><span class="en-copy" lang="en">Prototype game: Bacteria Invader</span></h2>
+<p class="sc-sub"><span class="ja-copy">研究の着想を遊びながら学ぶための教育用試作ゲームです。</span><span class="en-copy" lang="en">An educational game prototype for exploring the research concept through play.</span></p>
 <div class="panel gamebox">
 <iframe allow="autoplay" id="gameFrame" loading="lazy" data-src="game/index.html" title="バクテリア・インベーダー(試作)"></iframe>
-<p class="note">パソコンでは、ゲーム画面を一度クリックしてから、キーで操作します(E 薬 / Space 電気 / ← → 移動 / 1〜4 薬の選択)。スマホでは、画面下のボタンで操作します。<a href="game/index.html" rel="noopener" target="_blank">別のウィンドウで開く</a></p>
-<p class="note">教育用の単純化したモデルです。電気で耐性菌に薬が効くようになる、という設定は、研究の着想を表すゲーム上のもので、確かめられた現象ではありません。治療方針を示すものでもありません。</p>
+<p class="note"><span class="ja-copy">パソコンでは、ゲーム画面を一度クリックしてから、キーで操作します(E 薬 / Space 電気 / ← → 移動 / 1〜4 薬の選択)。スマホでは、画面下のボタンで操作します。</span><span class="en-copy" lang="en">On a computer, click the game screen first, then use the keyboard (E: drug / Space: electricity / left and right arrows: move / 1–4: drug selection). On a phone, use the on-screen buttons.</span><a href="game/index.html" rel="noopener" target="_blank"><span class="ja-copy">別のウィンドウで開く</span><span class="en-copy" lang="en">Open in a new window</span></a></p>
+<p class="note"><span class="ja-copy">教育用の単純化したモデルです。電気で耐性菌に薬が効くようになる、という設定は、研究の着想を表すゲーム上のもので、確かめられた現象ではありません。治療方針を示すものでもありません。</span><span class="en-copy" lang="en">This is a simplified educational model. The game mechanic in which electricity restores drug effectiveness against resistant bacteria represents a research concept, not an established finding or treatment recommendation.</span></p>
 </div>
 </section>
-<section id="participants" class="menu-panel" hidden><h2>プロジェクト参加者専用</h2><div class="panel"><p>書類提出予定・内部資料・進捗管理は、アクセス権限を設定した別の環境で扱います。</p><p class="note">参加者用の入口は準備中です。現段階では内部資料やログイン情報をこの公開ページに掲載していません。</p></div></section><footer>ERIC PROJECT · 一般公開版</footer>
+<section id="participants" class="menu-panel" hidden><h2><span class="ja-copy">プロジェクト参加者専用</span><span class="en-copy" lang="en">Project members only</span></h2><div class="panel"><p><span class="ja-copy">書類提出予定・内部資料・進捗管理は、アクセス権限を設定した別の環境で扱います。</span><span class="en-copy" lang="en">Submission schedules, internal materials and progress tracking will be handled in a separate access-controlled environment.</span></p><p class="note"><span class="ja-copy">参加者用の入口は準備中です。現段階では内部資料やログイン情報をこの公開ページに掲載していません。</span><span class="en-copy" lang="en">The members portal is under preparation. Internal materials and login information are not published on this public page.</span></p></div></section><footer><span class="ja-copy">ERIC PROJECT · 一般公開版</span><span class="en-copy" lang="en">ERIC PROJECT · Public website</span></footer>
 </div>
 
 <script>
@@ -344,6 +350,16 @@ footer{margin-top:28px}
  document.querySelector('.participant-link').addEventListener('click',function(e){e.preventDefault();open('participants',true,false);history.replaceState(null,'',location.pathname+location.search+'#participants')});
  function fromHash(){open(location.hash.slice(1),Boolean(location.hash),false)}
  window.addEventListener('hashchange',fromHash);fromHash();
+})();
+</script>
+<script>
+(function(){
+ var buttons=document.querySelectorAll('[data-lang]');
+ function setLanguage(lang,save){lang=lang==='en'?'en':'ja';document.documentElement.lang=lang;buttons.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});if(save){try{localStorage.setItem('eric-public-language',lang)}catch(e){}}
+ var en=lang==='en';document.querySelector('.project-menu').setAttribute('aria-label',en?'Project menu':'プロジェクトメニュー');document.querySelector('.songbtns').setAttribute('aria-label',en?'Play project anthem':'プロジェクトソングを再生');document.getElementById('gameFrame').title=en?'Bacteria Invader (Japanese prototype)':'バクテリア・インベーダー(試作)';document.querySelectorAll('[data-member-slot] .team-photo').forEach(function(p,i){p.setAttribute('aria-label',en?'Photo placeholder for member '+(i+1):'メンバー'+(i+1)+'の写真掲載予定')});
+ }
+ buttons.forEach(function(b){b.addEventListener('click',function(){setLanguage(b.dataset.lang,true)})});
+ var initial='ja';try{initial=localStorage.getItem('eric-public-language')||'ja'}catch(e){}setLanguage(initial,false);
 })();
 </script>
 </body></html>

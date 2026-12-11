@@ -1,0 +1,35 @@
+name: Transfer ONE HEALTH video (one-time)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/transfer-one-health.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: transfer-one-health
+  cancel-in-progress: false
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy and verify original MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=bdffd269233a83957b6e12d0da5df8c389ec5a97
+          if [ -f one-health.mp4 ]; then
+            test "$(git hash-object one-health.mp4)" = "$expected"
+            exit 0
+          fi
+          curl --fail --location --retry 3 --max-time 240 --output "$RUNNER_TEMP/one-health.mp4" 'https://raw.githubusercontent.com/Jyamon/Jyamon.github.io/e1c98ba3ea9fe767518abc51ede2a91cb5693194/music/audio/one-health.mp4'
+          test "$(wc -c < "$RUNNER_TEMP/one-health.mp4")" -eq 83602266
+          test "$(git hash-object "$RUNNER_TEMP/one-health.mp4")" = "$expected"
+          mv "$RUNNER_TEMP/one-health.mp4" one-health.mp4
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- one-health.mp4
+          git commit -m 'Copy verified original ONE HEALTH music video'
+          git push origin HEAD:main

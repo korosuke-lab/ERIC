@@ -3,6 +3,13 @@
 #project-team .team-card{display:flex;flex-direction:column;align-items:center}
 #project-team .research-id{margin-top:auto;padding:8px 0 2px;color:inherit;font-size:12px;text-decoration:none}
 #project-team .research-id b{font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+</style><style>
+#eric-refresh{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent);cursor:pointer;font:700 13px var(--f-body)}
+#eric-refresh span:first-child{font:20px/1 sans-serif}
+#eric-refresh:is(:hover,:focus-visible){border-color:currentColor}
+.top-actions{justify-content:flex-start}
+.top-actions .participant-link{margin-left:auto}
+@media(max-width:480px){.top-actions{gap:6px}.language-switch button{padding:8px}.top-actions .participant-link{font-size:11px}#eric-refresh{padding:6px 8px}}
 </style></head><body>
 
 
@@ -268,7 +275,7 @@ html:not([lang=en]) .en-copy,html[lang=en] .ja-copy{display:none!important}
 .menu-btn span span,.team-card span span{font-size:inherit;color:inherit;margin:0}.team-card strong span{font-size:inherit;color:inherit;margin:0}
 </style>
 <div class="wrap">
-<header><div class="top-actions"><div class="language-switch" role="group" aria-label="Language / 言語"><button type="button" data-lang="ja" aria-pressed="true">日本語</button><button type="button" data-lang="en" aria-pressed="false">English</button></div><a class="participant-link" href="#participants"><span class="ja-copy">参加者専用エリア ›</span><span class="en-copy" lang="en">Members area ›</span></a></div>
+<header><div class="top-actions"><div class="language-switch" role="group" aria-label="Language / 言語"><button type="button" data-lang="ja" aria-pressed="true">日本語</button><button type="button" data-lang="en" aria-pressed="false">English</button></div><button type="button" id="eric-refresh"><span aria-hidden="true">↻</span> <span class="ja-copy">更新</span><span class="en-copy" lang="en">Refresh</span></button><a class="participant-link" href="#participants"><span class="ja-copy">参加者専用エリア ›</span><span class="en-copy" lang="en">Members area ›</span></a></div>
 <span class="lock">ERIC PROJECT / ONE HEALTH</span>
 <p class="grant"><span class="ja-copy">防衛装備庁 令和8年度 安全保障技術研究推進制度(防衛省ファンディング)</span><span class="en-copy" lang="en">ATLA · FY2026 Innovative Science and Technology Initiative for Security</span></p>
 <h1><span class="ja-copy">抗菌薬耐性菌を含む微生物の革新的電気応答性感染制御技術の開発</span><span class="en-copy" lang="en">Development of innovative electrically responsive infection control technology for microorganisms, including antimicrobial-resistant bacteria</span></h1>
@@ -366,4 +373,26 @@ html:not([lang=en]) .en-copy,html[lang=en] .ja-copy{display:none!important}
  var initial='ja';try{initial=localStorage.getItem('eric-public-language')||'ja'}catch(e){}setLanguage(initial,false);
 })();
 </script>
-</body></html>
+<script>
+(function(){
+ const refresh=document.getElementById('eric-refresh');
+ const page=new URL(location.href), key='eric-refresh-position', stamp=page.searchParams.get('_refresh');
+ if(stamp){
+  page.searchParams.delete('_refresh');
+  history.replaceState(history.state,'',page.href);
+  try{
+   const saved=JSON.parse(sessionStorage.getItem(key));
+   sessionStorage.removeItem(key);
+   if(saved && saved.stamp===stamp){
+    window.addEventListener('load',()=>requestAnimationFrame(()=>scrollTo({top:saved.y,behavior:'instant'})),{once:true});
+   }
+  }catch(e){}
+ }
+ refresh.addEventListener('click',()=>{
+  const url=new URL(location.href),stamp=Date.now().toString();
+  try{sessionStorage.setItem(key,JSON.stringify({stamp,y:scrollY}))}catch(e){}
+  url.searchParams.set('_refresh',stamp);
+  location.replace(url.href);
+ });
+})();
+</script></body></html>

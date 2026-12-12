@@ -39,6 +39,7 @@
 .year-picker button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
 .year-content:not([hidden]){display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;background:var(--line);overflow:hidden;gap:1px}
 .year-item{padding:13px 16px;background:var(--surface);min-width:0}
+#kickoff-2026 li+li{margin-top:8px;padding-top:8px;border-top:1px solid var(--line,#ddd)}
 .year-item h3{margin:0;font:700 14px/1.5 var(--f-body);color:var(--fg)}
 .year-help{font-size:12px;color:var(--muted);margin:9px 0 0}
 @media(max-width:540px){.year-item{padding:11px}.year-item h3{font-size:12px}.fig-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:15px}.fig-grid div:nth-child(3){border:none}.fig-grid span{font-size:12px}.oh-topic{padding:5px 7px}#motion-control{top:auto;bottom:26%;left:7px;right:auto}}
@@ -331,12 +332,12 @@ html:not([lang=en]) .en-copy,html[lang=en] .ja-copy{display:none!important}
 <div class="team-heading"><h2 id="results-title"><span class="ja-copy">研究成果・活動報告</span><span class="en-copy" lang="en">Research outputs &amp; activities</span></h2></div>
 <div class="year-picker" role="group" aria-label="年度 / Fiscal year"><button type="button" aria-pressed="true" aria-controls="fy2026"><span class="ja-copy">2026年度</span><span class="en-copy" lang="en">FY 2026</span></button><button type="button" aria-pressed="false" aria-controls="fy2027"><span class="ja-copy">2027年度</span><span class="en-copy" lang="en">FY 2027</span></button><button type="button" aria-pressed="false" aria-controls="fy2028"><span class="ja-copy">2028年度</span><span class="en-copy" lang="en">FY 2028</span></button></div>
 <div id="fy2026" class="year-content">
-<section class="year-item"><h3><span class="ja-copy">プロジェクト採択</span><span class="en-copy" lang="en">Project selection</span></h3><ul id="award-2026"></ul></section>
-<section class="year-item"><h3><span class="ja-copy">キックオフミーティング</span><span class="en-copy" lang="en">Kickoff meeting</span></h3><ul id="kickoff-2026"></ul></section>
+<section class="year-item"><h3><span class="ja-copy">プロジェクトスタート</span><span class="en-copy" lang="en">Project start</span></h3><ul id="award-2026"><li><span class="ja-copy">2026年12月</span><span class="en-copy" lang="en">December 2026</span></li></ul></section>
+<section class="year-item"><h3><span class="ja-copy">ミーティング</span><span class="en-copy" lang="en">Meetings</span></h3><ul id="kickoff-2026"><li><span class="ja-copy">2026年12月〇〇日<br>キックオフミーティング（大阪）</span><span class="en-copy" lang="en">December 2026 (day TBD)<br>Kickoff meeting (Osaka)</span></li><li><span class="ja-copy">2027年1月〇〇日<br>2026-1</span><span class="en-copy" lang="en">January 2027 (day TBD)<br>2026-1</span></li><li><span class="ja-copy">2027年3月〇〇日<br>2026-2</span><span class="en-copy" lang="en">March 2027 (day TBD)<br>2026-2</span></li></ul></section>
 <section class="year-item"><h3><span class="ja-copy">学会発表</span><span class="en-copy" lang="en">Conference presentations</span></h3><ul id="talks-2026"></ul></section>
 <section class="year-item"><h3><span class="ja-copy">論文発表</span><span class="en-copy" lang="en">Publications</span></h3><ul id="papers-2026"></ul></section>
 <section class="year-item"><h3><span class="ja-copy">プレスリリース</span><span class="en-copy" lang="en">Press releases</span></h3><ul id="press-2026"></ul></section>
-<section class="year-item"><h3><span class="ja-copy">研究員募集</span><span class="en-copy" lang="en">Research positions</span></h3><ul id="jobs-2026"></ul></section>
+<section class="year-item"><h3><span class="ja-copy">研究員募集</span><span class="en-copy" lang="en">Research positions</span></h3><ul id="jobs-2026"><li><span class="ja-copy">募集人数　5名</span><span class="en-copy" lang="en">5 positions</span></li></ul></section>
 </div>
 <div id="fy2027" class="year-content" hidden>
 <section class="year-item"><h3><span class="ja-copy">プロジェクト採択</span><span class="en-copy" lang="en">Project selection</span></h3><ul id="award-2027"></ul></section>

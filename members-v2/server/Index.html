@@ -10,8 +10,15 @@ async function connect(r){
   const db=dbSdk.getFirestore(app),p=await dbSdk.getDocFromServer(dbSdk.doc(db,'people',r.id));
   if(!p.exists()||p.data().active!==true){await authSdk.signOut(auth);throw Error('Inactive')}
   const poll=await dbSdk.getDocsFromServer(dbSdk.collection(db,'schedulePolls'));
+  const panel=document.createElement('div');document.querySelector('section').append(panel);
+  for(const doc of poll.docs){
+    const d=doc.data(),h=document.createElement('h2');h.textContent=String(d.title);panel.append(h);
+    const choices=[];
+    for(const date of d.dates||[]){const label=document.createElement('label');label.style.display='block';label.textContent=String(date)+' ';const select=document.createElement('select');for(const v of ['','○','△','×']){const o=document.createElement('option');o.value=v;o.textContent=v||'選択';select.append(o)}label.append(select);panel.append(label);choices.push(select)}
+    if(p.data().role!=='observer'&&!d.closed){const save=document.createElement('button');save.textContent='試験回答を保存';save.onclick=async()=>{if(choices.some(x=>!x.value)){status.textContent='全候補を選択してください。';return}save.disabled=true;try{await dbSdk.runTransaction(db,async tx=>{const fresh=await tx.get(doc.ref);if(!fresh.exists()||fresh.data().closed)throw Error('closed');tx.set(dbSdk.doc(db,'schedulePolls',doc.id,'votes',r.id),{name:p.data().name,answers:choices.map(x=>x.value),comment:'',updatedAt:dbSdk.serverTimestamp()})});status.textContent='試験回答の保存成功';}catch(e){status.textContent='保存失敗：'+String(e.code||'error')}finally{save.disabled=false}};panel.append(save)}
+  }
   status.textContent='試験ログイン成功：'+String(p.data().name||r.id)+' ／ '+String(p.data().role)+' ／ 日程調整 '+poll.size+'件';
-  const logout=document.createElement('button');logout.textContent='ログアウト';logout.onclick=async()=>{await authSdk.signOut(auth);status.textContent='ログアウトしました。専用URLから再度開いてください。';logout.remove()};document.querySelector('section').append(logout);
+  const logout=document.createElement('button');logout.textContent='ログアウト';logout.onclick=async()=>{await authSdk.signOut(auth);panel.remove();status.textContent='ログアウトしました。専用URLから再度開いてください。';logout.remove()};document.querySelector('section').append(logout);
 }
 function exchange(){retry.hidden=true;status.textContent='認証を確認中…';google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){status.textContent='認証できません。管理者にお問い合わせください。';retry.hidden=false;return}secret='';connect(r).catch(()=>{status.textContent='Firebaseへの接続に失敗しました。管理者にお問い合わせください。'});}).withFailureHandler(()=>{status.textContent='接続に失敗しました。';retry.hidden=false}).exchangeCredential(secret)}
 retry.onclick=exchange;

@@ -14,6 +14,10 @@ function request_(url,method,body){
   if(body!==undefined){opt.contentType='application/json';opt.payload=JSON.stringify(body)}
   const r=UrlFetchApp.fetch(url,opt);if(r.getResponseCode()<200||r.getResponseCode()>=300)throw Error('Backend request failed: '+r.getResponseCode());return JSON.parse(r.getContentText());
 }
+function session_(c,id,generation){
+  const url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(c.project)+'/databases/(default)/documents/v2Sessions/'+encodeURIComponent(id);
+  request_(url,'patch',{fields:{generation:{stringValue:generation}}});
+}
 function member_(c,id){
   if(!/^[A-Za-z0-9_-]{1,128}$/.test(id))throw Error('Invalid identity');
   const d=request_('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(c.project)+'/databases/(default)/documents/people/'+encodeURIComponent(id),'get').fields||{};
@@ -25,17 +29,17 @@ function member_(c,id){
 function issueCredential_(id){
   const c=config_();member_(c,id);const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{const secret=random_(),hash=digest_(secret),old=c.p.getProperty('member:'+id);
+    const generation=random_();session_(c,id,generation);
     if(old)c.p.deleteProperty('key:'+old);
-    c.p.setProperties({['member:'+id]:hash,['key:'+hash]:JSON.stringify({id,generation:random_()})});
+    c.p.setProperties({['member:'+id]:hash,['key:'+hash]:JSON.stringify({id,generation})});
     return c.url+'#access='+encodeURIComponent(secret);
   }finally{lock.releaseLock()}
 }
 function revokeCredential_(id){
   const c=config_(),lock=LockService.getScriptLock();lock.waitLock(10000);
-  try{const old=c.p.getProperty('member:'+id);if(old)c.p.deleteProperty('key:'+old);c.p.deleteProperty('member:'+id)}finally{lock.releaseLock()}
+  try{session_(c,id,random_());const old=c.p.getProperty('member:'+id);if(old)c.p.deleteProperty('key:'+old);c.p.deleteProperty('member:'+id)}finally{lock.releaseLock()}
 }
-// Prototype only: revocation currently blocks new exchange, not issued Firebase sessions.
-// Production rules must enforce a server-managed session generation.
+// Staging rules require the current server-managed session generation on every request.
 function exchangeCredential(secret){
   try{
     const c=config_();
@@ -51,7 +55,7 @@ function exchangeCredential(secret){
     const payload={iss:c.signer,sub:c.signer,aud:'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+300,uid:'v2:'+m.id,claims:{eric_v2:true,person_id:m.id,session_generation:record.generation}};
     const out=request_('https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/'+encodeURIComponent(c.signer)+':signJwt','post',{payload:JSON.stringify(payload)});
     if(!out.signedJwt)throw Error('No token');
-    return {ok:true,token:out.signedJwt};
+    const raw=c.p.getProperty('STAGING_WEB_CONFIG');const web=JSON.parse(raw||'{}');if(web.projectId!==c.project||!web.apiKey)throw Error('Invalid web config');return {ok:true,token:out.signedJwt,web,id:m.id};
   }catch(e){return {ok:false,message:'認証できません。管理者にお問い合わせください。'}}
 }
 function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('ERIC v2 staging')}

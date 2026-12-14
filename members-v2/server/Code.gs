@@ -59,3 +59,28 @@ function exchangeCredential(secret){
   }catch(e){return {ok:false,message:'認証できません。管理者にお問い合わせください。'}}
 }
 function doGet(){return HtmlService.createHtmlOutputFromFile('Index').setTitle('ERIC v2 staging')}
+
+/* Editor-only test provisioning. No real names, emails or notifications. */
+function seedStaging_(){
+ const c=config_();
+ const root='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(c.project)+'/databases/(default)/documents/';
+ const fixtures=[['test-admin','試験管理者','admin'],['test-leader-1','試験代表1','leader'],['test-leader-2','試験代表2','leader'],['test-leader-3','試験代表3','leader'],['test-member','試験参加者','member'],['test-observer','試験閲覧者','observer']];
+ for(const [id,name,role] of fixtures){
+  request_(root+'people/'+id,'patch',{fields:{name:{stringValue:name},role:{stringValue:role},active:{booleanValue:true}}});
+ }
+ request_(root+'schedulePolls/test-poll','patch',{fields:{title:{stringValue:'試験用日程調整'},dates:{arrayValue:{values:[{stringValue:'試験日A'},{stringValue:'試験日B'}]}},closed:{booleanValue:false},expectedCount:{integerValue:'5'}}});
+}
+function setupStagingFixture_(){
+ seedStaging_();
+ const p=config_().p;
+ for(const id of ['test-admin','test-leader-1','test-leader-2','test-leader-3','test-member','test-observer']){
+  const url=issueCredential_(id);
+  // Keep credentials in owner-only script properties, not execution logs.
+  p.setProperty('fixture-url:'+id,url);
+ }
+}
+function revokeStagingFixture_(){
+ for(const id of ['test-admin','test-leader-1','test-leader-2','test-leader-3','test-member','test-observer']){
+  revokeCredential_(id);config_().p.deleteProperty('fixture-url:'+id);
+ }
+}

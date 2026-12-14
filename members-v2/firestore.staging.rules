@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function authenticated() {
+   return request.auth != null && request.auth.token.eric_v2 == true
+    && request.auth.token.person_id is string
+    && request.auth.uid == 'v2:' + request.auth.token.person_id
+    && request.auth.token.session_generation is string
+    && get(/databases/$(database)/documents/v2Sessions/$(request.auth.token.person_id)).data.generation == request.auth.token.session_generation;
+  }
+  function profile(){return get(/databases/$(database)/documents/people/$(request.auth.token.person_id)).data;}
+  function active(){return authenticated() && profile().active == true;}
+  function admin(){return active() && profile().role == 'admin';}
+  function voter(){return active() && profile().role in ['admin','leader','member'];}
+  match /people/{id}{allow get: if active() && (id == request.auth.token.person_id || admin());allow list: if admin();allow write: if false;}
+  match /v2Sessions/{id}{allow read,write: if false;}
+  match /schedulePolls/{id}{
+   allow read: if active();
+   allow create,update: if admin();
+   allow delete: if false;
+   match /votes/{uid}{
+    allow read: if active();
+    allow create,update: if voter() && uid == request.auth.token.person_id
+     && get(/databases/$(database)/documents/schedulePolls/$(id)).data.closed == false
+     && request.resource.data.keys().hasOnly(['name','answers','comment','updatedAt'])
+     && request.resource.data.name == profile().name
+     && request.resource.data.answers is list
+     && request.resource.data.answers.size() == get(/databases/$(database)/documents/schedulePolls/$(id)).data.dates.size()
+     && request.resource.data.answers.hasOnly(['○','△','×'])
+     && request.resource.data.comment is string && request.resource.data.comment.size() <= 1000
+     && request.resource.data.updatedAt == request.time;
+    allow delete: if false;
+   }
+  }
+  match /{document=**}{allow read,write: if false;}
+ }
+}

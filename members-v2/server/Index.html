@@ -1,7 +1,19 @@
 <!doctype html><html lang="ja"><head><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><style>body{font:16px system-ui;max-width:540px;margin:40px auto;padding:20px;background:#eff4f8;color:#17364b}section{background:white;padding:24px;border-radius:12px}button{padding:12px;font:inherit}p{overflow-wrap:anywhere}</style></head><body><section><h1>ERIC MEMBERS v2</h1><p>管理者用試験環境・本番データなし</p><p id="status" role="status">専用URLを確認しています…</p><button id="retry" hidden>再試行</button></section><script>
-let secret='';
+let secret='', auth=null;
 const status=document.getElementById('status'),retry=document.getElementById('retry');
-function exchange(){retry.hidden=true;status.textContent='認証を確認中…';google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){status.textContent='認証できません。管理者にお問い合わせください。';retry.hidden=false;return}secret='';status.textContent='専用URLの認証・署名に成功しました。Firebaseログイン接続は未実装です。';}).withFailureHandler(()=>{status.textContent='接続に失敗しました。';retry.hidden=false}).exchangeCredential(secret)}
+async function connect(r){
+  const sdk='https://www.gstatic.com/firebasejs/13.5.0/';
+  const [appSdk,authSdk,dbSdk]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-firestore.js')]);
+  const app=appSdk.initializeApp(r.web,'ERIC-V2-STAGING');
+  auth=authSdk.initializeAuth(app,{persistence:authSdk.inMemoryPersistence});
+  await authSdk.signInWithCustomToken(auth,r.token);
+  const db=dbSdk.getFirestore(app),p=await dbSdk.getDocFromServer(dbSdk.doc(db,'people',r.id));
+  if(!p.exists()||p.data().active!==true){await authSdk.signOut(auth);throw Error('Inactive')}
+  const poll=await dbSdk.getDocsFromServer(dbSdk.collection(db,'schedulePolls'));
+  status.textContent='試験ログイン成功：'+String(p.data().name||r.id)+' ／ '+String(p.data().role)+' ／ 日程調整 '+poll.size+'件';
+  const logout=document.createElement('button');logout.textContent='ログアウト';logout.onclick=async()=>{await authSdk.signOut(auth);status.textContent='ログアウトしました。専用URLから再度開いてください。';logout.remove()};document.querySelector('section').append(logout);
+}
+function exchange(){retry.hidden=true;status.textContent='認証を確認中…';google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){status.textContent='認証できません。管理者にお問い合わせください。';retry.hidden=false;return}secret='';connect(r).catch(()=>{status.textContent='Firebaseへの接続に失敗しました。管理者にお問い合わせください。'});}).withFailureHandler(()=>{status.textContent='接続に失敗しました。';retry.hidden=false}).exchangeCredential(secret)}
 retry.onclick=exchange;
 google.script.url.getLocation(loc=>{secret=new URLSearchParams(loc.hash||'').get('access')||'';if(!/^[a-f0-9]{96}$/i.test(secret)){status.textContent='管理者から配布された試験用URLを開いてください。';return}google.script.history.replace({}, {}, '');exchange()});
 </script></body></html>
